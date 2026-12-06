@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://0blrr1yxis06"]
+
+[ext_resource type="Script" uid="uid://cwgqvpt0u4mc4" path="res://Scenes/numbers_planet/cart_game.gd" id="1_hm0vw"]
+[ext_resource type="Script" uid="uid://b5ipghpugjvbh" path="res://Scenes/numbers_planet/simulation_view.gd" id="2_yr68p"]
+
+[node name="CartGame" type="Control" unique_id=607204347]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hm0vw")
+
+[node name="PromptLabel" type="Label" parent="." unique_id=999056445]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 17.0
+offset_right = 387.0
+offset_bottom = 40.0
+text = "Doseži, da se voziček premika s posmeškom 2 m/s^2."
+
+[node name="MassSlider" type="HSlider" parent="." unique_id=1893050421]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.007
+offset_left = 730.0
+offset_top = 55.0
+offset_right = 858.936
+offset_bottom = 83.0
+min_value = 1.0
+max_value = 10.0
+value = 1.0
+
+[node name="ForceSlider" type="HSlider" parent="." unique_id=1423953857]
+layout_mode = 0
+offset_left = 731.0
+offset_top = 90.0
+offset_right = 869.0
+offset_bottom = 119.0
+max_value = 20.0
+
+[node name="ReadoutLabel" type="Label" parent="." unique_id=2111560234]
+layout_mode = 0
+offset_left = 776.0
+offset_top = 205.0
+offset_right = 816.0
+offset_bottom = 228.0
+
+[node name="SimulationView" type="Control" parent="." unique_id=1464211014]
+custom_minimum_size = Vector2(300, 250)
+anchors_preset = 0
+offset_left = 1.0
+offset_top = 45.0
+offset_right = 465.0
+offset_bottom = 295.0
+script = ExtResource("2_yr68p")
+
+[node name="RunButton" type="Button" parent="." unique_id=1708788254]
+layout_mode = 0
+offset_left = 333.0
+offset_top = 321.0
+offset_right = 393.0
+offset_bottom = 352.0
+text = "Poženi"
+
+[node name="ResetButton" type="Button" parent="." unique_id=1296894851]
+layout_mode = 0
+offset_left = 408.0
+offset_top = 321.0
+offset_right = 492.0
+offset_bottom = 352.0
+text = "Ponastavi"
+
+[connection signal="value_changed" from="MassSlider" to="." method="_on_mass_slider_value_changed"]
+[connection signal="value_changed" from="ForceSlider" to="." method="_on_force_slider_value_changed"]
+[connection signal="pressed" from="RunButton" to="." method="_on_run_button_pressed"]
+[connection signal="pressed" from="ResetButton" to="." method="_on_reset_button_pressed"]
