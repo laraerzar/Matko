@@ -1,0 +1,238 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://Scenes/market/market_scene/camera_pivot.gd" id="2_pivot"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/station.gd" id="3_station"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/exit_gate.gd" id="4_gate"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/nihanje_flow.gd" id="5_flow"]
+[ext_resource type="Script" path="res://Scenes/space_station/stars.gd" id="6_stars"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.043, 0.063, 0.149, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.82, 0.95, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MatGround"]
+albedo_color = Color(0.36, 0.3, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.25, 0.22, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatStation"]
+albedo_color = Color(0.25, 0.65, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatGate"]
+albedo_color = Color(0.9, 0.75, 0.3, 1)
+
+[sub_resource type="BoxShape3D" id="StationShape"]
+size = Vector3(3.5, 2, 3.5)
+
+[sub_resource type="BoxShape3D" id="GateShape"]
+size = Vector3(4, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BlockerShape"]
+size = Vector3(4, 4, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="DialogBox"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.043, 0.063, 0.149, 0.85)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="NihanjePlanet" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Stars" type="Node3D" parent="."]
+script = ExtResource("6_stars")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 7)
+camera_relative_movement = true
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+script = ExtResource("2_pivot")
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+transform = Transform3D(0.7071068, -0.26488686, 0.655618, 0, 0.92718387, 0.3746066, -0.7071068, -0.26488686, 0.655618, 5, 5, 5)
+current = true
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(40, 1, 40)
+material = SubResource("MatGround")
+
+[node name="WallLeft" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 24.5)
+material = SubResource("MatWall")
+
+[node name="WallRight" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 24.5)
+material = SubResource("MatWall")
+
+[node name="WallFront" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12.25)
+use_collision = true
+size = Vector3(24.5, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="WallBackLeft" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.5, -12.25)
+use_collision = true
+size = Vector3(10, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="WallBackRight" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, -12.25)
+use_collision = true
+size = Vector3(10, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="GateArch" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -12.25)
+size = Vector3(4.6, 1, 0.6)
+material = SubResource("MatGate")
+
+[node name="Stations" type="Node3D" parent="."]
+
+[node name="Nihalo" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.6, -3)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatStation")
+
+[node name="Area" type="Area3D" parent="Stations/Nihalo" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/krozenje_nihanje/pendulum/pendulum_game.tscn"
+station = 0
+station_label = NodePath("../Label")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/Nihalo/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/Nihalo"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "NIHALO"
+
+[node name="Vrtiljak" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -5)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatStation")
+
+[node name="Area" type="Area3D" parent="Stations/Vrtiljak" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/krozenje_nihanje/carousel/carousel_game.tscn"
+station = 1
+station_label = NodePath("../Label")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/Vrtiljak/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/Vrtiljak"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "VRTILJAK"
+
+[node name="Orbita" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.6, -3)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatStation")
+
+[node name="Area" type="Area3D" parent="Stations/Orbita" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/krozenje_nihanje/orbit/orbit_game.tscn"
+station = 2
+station_label = NodePath("../Label")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/Orbita/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/Orbita"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "ORBITA"
+
+[node name="GateBlocker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -11.7)
+
+[node name="Shape" type="CollisionShape3D" parent="GateBlocker"]
+shape = SubResource("BlockerShape")
+
+[node name="ExitGate" type="Area3D" parent="." node_paths=PackedStringArray("blocker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12.6)
+script = ExtResource("4_gate")
+blocker = NodePath("../GateBlocker/Shape")
+
+[node name="Shape" type="CollisionShape3D" parent="ExitGate"]
+shape = SubResource("GateShape")
+
+[node name="GateLabel" type="Label3D" parent="ExitGate"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.3, 0.6)
+billboard = 1
+text = "IZHOD"
+
+[node name="IntroLayer" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="IntroLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 120
+theme_override_constants/margin_bottom = 30
+
+[node name="Box" type="PanelContainer" parent="IntroLayer/Margin"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("DialogBox")
+
+[node name="VBox" type="VBoxContainer" parent="IntroLayer/Margin/Box"]
+layout_mode = 2
+
+[node name="IntroText" type="Label" parent="IntroLayer/Margin/Box/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="ContinueHint" type="Label" parent="IntroLayer/Margin/Box/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Pritisni preslednico za naprej..."
+horizontal_alignment = 2
+
+[node name="Flow" type="Node" parent="." node_paths=PackedStringArray("player", "message_layer", "message_text")]
+script = ExtResource("5_flow")
+player = NodePath("../Player")
+message_layer = NodePath("../IntroLayer")
+message_text = NodePath("../IntroLayer/Margin/Box/VBox/IntroText")

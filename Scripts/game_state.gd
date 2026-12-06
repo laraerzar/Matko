@@ -56,6 +56,7 @@ func start_game() -> void:
 	completed_planets.clear()
 	MarketGameProgress.reset()
 	NumbersGameProgress.reset()
+	NihanjeGameProgress.reset()
 	total_mistakes = 0
 	_finishing = false
 	go_to_planet(PLANET_ORDER[0])

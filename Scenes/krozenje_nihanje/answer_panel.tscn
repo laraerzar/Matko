@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/answer_panel.gd" id="1_ans"]
+
+[node name="AnswerPanel" type="VBoxContainer"]
+script = ExtResource("1_ans")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Input" type="LineEdit" parent="Row"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+placeholder_text = "odgovor"
+
+[node name="Unit" type="Label" parent="Row"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="Check" type="Button" parent="Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Preveri"
+
+[node name="Feedback" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
