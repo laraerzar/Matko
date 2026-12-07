@@ -2,10 +2,10 @@ extends Area3D
 
 # postaja na planetu; z E odpre mini igro, če je odklenjena
 @export_file("*.tscn") var minigame_scene_path: String
-@export_enum("Nihalo", "Vrtiljak", "Orbita") var station: int = 0
+@export_enum("Nihalo", "Vzmet", "Orbita") var station: int = 0
 @export var station_label: Label3D
 
-const TITLES := ["NIHALO", "VRTILJAK", "ORBITA"]
+const TITLES := ["NIHALO", "VZMET", "ORBITA"]
 
 var player_nearby := false
 

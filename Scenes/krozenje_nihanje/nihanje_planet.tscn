@@ -135,26 +135,26 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
 text = "NIHALO"
 
-[node name="Vrtiljak" type="CSGCylinder3D" parent="Stations"]
+[node name="Vzmet" type="CSGCylinder3D" parent="Stations"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -5)
 use_collision = true
 radius = 1.0
 height = 1.2
 material = SubResource("MatStation")
 
-[node name="Area" type="Area3D" parent="Stations/Vrtiljak" node_paths=PackedStringArray("station_label")]
+[node name="Area" type="Area3D" parent="Stations/Vzmet" node_paths=PackedStringArray("station_label")]
 script = ExtResource("3_station")
-minigame_scene_path = "res://Scenes/krozenje_nihanje/carousel/carousel_game.tscn"
+minigame_scene_path = "res://Scenes/krozenje_nihanje/spring/spring_game.tscn"
 station = 1
 station_label = NodePath("../Label")
 
-[node name="Shape" type="CollisionShape3D" parent="Stations/Vrtiljak/Area"]
+[node name="Shape" type="CollisionShape3D" parent="Stations/Vzmet/Area"]
 shape = SubResource("StationShape")
 
-[node name="Label" type="Label3D" parent="Stations/Vrtiljak"]
+[node name="Label" type="Label3D" parent="Stations/Vzmet"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
-text = "VRTILJAK"
+text = "VZMET"
 
 [node name="Orbita" type="CSGCylinder3D" parent="Stations"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.6, -3)

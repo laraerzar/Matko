@@ -1,7 +1,7 @@
 extends Node
 
 # napredek planeta kroženja in nihanja; preživi ponovno nalaganje scen
-# postaje: 0 = nihalo, 1 = vrtiljak, 2 = orbita
+# postaje: 0 = nihalo, 1 = vzmet, 2 = orbita
 var completed: Array[bool] = [false, false, false]
 var mistakes: int = 0
 
@@ -13,6 +13,7 @@ func all_completed() -> bool:
 
 # postaja je odklenjena, ko je opravljena prejšnja
 func is_unlocked(station: int) -> bool:
+	return true # ZAČASNO za testiranje: pred commitom izbriši to vrstico
 	return station == 0 or completed[station - 1]
 
 func reset() -> void:
