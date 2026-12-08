@@ -466,16 +466,16 @@ func _build_jets() -> void:
 		_flame_noise.noise = noise
 	var b := _aabb_local(_ship)
 	var c := b.get_center()
-	var main_r := minf(b.size.x, b.size.y) * 0.1
+	var main_r := minf(b.size.x, b.size.y) * 0.075
 	for side in [-1.0, 1.0]:
 		_main_jets.append(_make_engine(
-			Vector3(c.x + side * b.size.x * 0.22, b.position.y + b.size.y * 0.38, b.end.z + main_r * 0.6),
+			Vector3(c.x + side * b.size.x * 0.2, b.position.y + b.size.y * 0.4, b.end.z + main_r * 0.35),
 			Vector3.BACK, main_r, b.size.z * 0.55, true))
-	var lift_r := minf(b.size.x, b.size.z) * 0.055
+	var lift_r := minf(b.size.x, b.size.z) * 0.035
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			_lift_jets.append(_make_engine(
-				Vector3(c.x + sx * b.size.x * 0.28, b.position.y - lift_r * 0.4, c.z + sz * b.size.z * 0.28),
+				Vector3(c.x + sx * b.size.x * 0.22, b.position.y + lift_r * 0.25, c.z + sz * b.size.z * 0.25),
 				Vector3.DOWN, lift_r, b.size.y * 0.8, false))
 	_build_smoke()
 
@@ -495,10 +495,15 @@ func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_p
 	var bell_len := r * 0.9
 	if with_pod:
 		var pod := CylinderMesh.new()
-		pod.top_radius = r * 1.2
-		pod.bottom_radius = r * 1.3
-		pod.height = r * 2.6
-		_mesh(eng, pod, Vector3(0, bell_len + pod.height / 2.0, 0), _metal(Color(0.28, 0.3, 0.35)))
+		pod.top_radius = r * 1.1
+		pod.bottom_radius = r * 1.2
+		pod.height = r * 1.6
+		# V barvi trupa (Kenney ladje so svetlo sive), da gondola ne izgleda prilepljena
+		var hull := StandardMaterial3D.new()
+		hull.albedo_color = Color(0.78, 0.8, 0.86)
+		hull.roughness = 0.5
+		hull.metallic = 0.2
+		_mesh(eng, pod, Vector3(0, bell_len + pod.height / 2.0, 0), hull)
 		var band := CylinderMesh.new()
 		band.top_radius = r * 1.32
 		band.bottom_radius = r * 1.32
@@ -867,35 +872,45 @@ func _cell(text: String, size: int, color: Color, mono: bool = false) -> Label:
 
 # ---------- izbira kadra za vzlet ----------
 
-## Preizkusi več položajev kamere in vzame prvega, iz katerega ladje ne zakriva
-## tabla odhodov, vrata ali terminal (prej je kamera stala tik za tablo).
+## Kamero postavimo glede na velikost ladje (da je cela v kadru) in preizkusimo
+## več smeri; vzamemo prvo, kjer ladje ne zakrivajo tabla, vrata, terminal ali most.
 func _pick_exterior_camera() -> Vector3:
-	var target := _ship_box.get_center() + Vector3(0, _ship_box.size.y * 0.3, 0)
-	var candidates := [
-		Vector3(GATE_X + 11.0, 7.0, EDGE_Z + 2.5),   # desno na ploščadi
-		Vector3(GATE_X + 6.0, 9.0, EDGE_Z + 7.0),    # desno zadaj, višje
-		Vector3(GATE_X - 4.0, 11.0, EDGE_Z + 9.0),   # visoko nad ploščadjo
-		Vector3(GATE_X, 14.0, EDGE_Z + 12.0),
+	var center := _ship_box.get_center()
+	var radius := _ship_box.size.length() * 0.5
+	var dist := radius * 1.9  # pri FOV 55° je tako cela ladja v kadru z robom
+	var dirs := [
+		Vector3(0.55, 0.38, 1.0),   # desno spredaj, nekoliko od zgoraj
+		Vector3(-0.5, 0.38, 1.0),   # levo spredaj
+		Vector3(0.95, 0.32, 0.55),  # desno ob strani
+		Vector3(0.0, 0.6, 1.0),     # naravnost spredaj, više
+		Vector3(0.0, 1.0, 0.5),     # skoraj od zgoraj
 	]
 	var blockers: Array[AABB] = []
-	for n in [_board_holder, _gate_node, station.get_node_or_null("Terminal")]:
+	for n in [_board_holder, _gate_node, station.get_node_or_null("Terminal"), _bridge]:
 		if n is Node3D and is_instance_valid(n):
-			var box := _aabb(n as Node3D).grow(0.4)
+			var box := _aabb(n as Node3D).grow(0.3)
 			if box.size != Vector3.ZERO:
 				blockers.append(box)
-	for c in candidates:
+	var ends := [center, center + Vector3(_ship_box.size.x * 0.45, 0, 0), center - Vector3(_ship_box.size.x * 0.45, 0, 0)]
+	var fallback := center + (dirs[3] as Vector3).normalized() * dist
+	for d in dirs:
+		var cam: Vector3 = center + (d as Vector3).normalized() * dist
+		cam.y = maxf(cam.y, 6.5)                  # nad glavami in stenami
+		if absf(cam.x) > 19.0 and cam.y < 9.0:    # za stransko steno postaje
+			continue
+		if cam.z > 7.5:                           # ne pred ploščadjo
+			cam.z = 7.5
 		var clear := true
-		# Preverimo do središča in do obeh koncev ladje
-		for p in [target, target + Vector3(_ship_box.size.x * 0.4, 0, 0), target - Vector3(_ship_box.size.x * 0.4, 0, 0)]:
-			for b in blockers:
-				if b.intersects_segment(c, p) != null:
+		for p in ends:
+			for box in blockers:
+				if box.intersects_segment(cam, p) != null:
 					clear = false
 					break
 			if not clear:
 				break
 		if clear:
-			return c
-	return candidates[candidates.size() - 1]
+			return cam
+	return fallback
 
 
 # ---------- ogled table (E) ----------
@@ -1061,20 +1076,26 @@ func board_and_depart(planet_id: String) -> void:
 	_cam.make_current()
 	_cam_mode = "follow"
 
-	# 1) Do vrat, skozi drsna vrata in most do ladje
+	# 1) Matko gre po gladki poti do vrat (mimo terminala), počaka, da se
+	#    vrata odprejo, nato skozi most v ladjo.
 	var bridge_end := EDGE_Z - BRIDGE_LEN
 	var gate_pos := Vector3(GATE_X, 0.0, EDGE_Z)
-	await _walk_to(player, Vector3(GATE_X, 0.0, EDGE_Z + 2.2), 4.2)
+	var walk: float = float(player.get("speed")) * 0.75
+	var start := player.global_position
+	var approach := Vector3(lerpf(start.x, GATE_X, 0.65), 0.0, maxf(start.z, EDGE_Z + 3.4))
+	await _walk_path(player, [approach, Vector3(GATE_X, 0.0, EDGE_Z + 1.5)], walk)
 	if not _skip:
+		_turn_model(player, PI, 0.35)  # pogled proti vratom
 		_set_doors(_gate_doors, true, gate_pos + Vector3(0, 2, 0))
-		await _wait(0.5)
-		await _walk_to(player, Vector3(GATE_X, 0.0, EDGE_Z - 1.5), 4.0)
+		await _wait(0.75)
 	if not _skip:
-		_set_doors(_gate_doors, false, gate_pos + Vector3(0, 2, 0))
 		_set_doors(_hatch_doors, true, Vector3(GATE_X, 2.0, bridge_end))
-		await _walk_to(player, Vector3(GATE_X, 0.0, bridge_end + 1.0), 4.0)
-	if not _skip:
-		await _walk_to(player, Vector3(GATE_X, 0.0, bridge_end - 0.9), 3.0)
+		var close_gate := func(): _set_doors(_gate_doors, false, gate_pos + Vector3(0, 2, 0))
+		await _walk_path(player, [
+			Vector3(GATE_X, 0.0, EDGE_Z - 1.0),
+			Vector3(GATE_X, 0.0, bridge_end + 1.5),
+			Vector3(GATE_X, 0.0, bridge_end - 0.9),
+		], walk, [[EDGE_Z - 1.8, close_gate]])
 	var model := player.get_node_or_null("Matko") as Node3D
 	if model != null:
 		model.visible = false
@@ -1134,6 +1155,80 @@ func board_and_depart(planet_id: String) -> void:
 
 	_cam_shake = 0.0
 	GameState.go_to_planet(planet_id)
+
+
+## Hoja po gladki krivulji: pospeševanje, zaviranje pred ciljem, obračanje v smer
+## hoje in animacija, usklajena s hitrostjo (brez "drsenja" nog). triggers so pari
+## [z, Callable] – klic, ko Matko prvič preide z < z.
+func _walk_path(player: CharacterBody3D, points: Array, max_speed: float, triggers: Array = []) -> void:
+	var start := player.global_position
+	var pts: Array[Vector3] = [Vector3(start.x, 0.0, start.z)]
+	for p in points:
+		pts.append(p)
+	var curve := Curve3D.new()
+	curve.bake_interval = 0.05
+	for i in pts.size():
+		var tangent := Vector3.ZERO
+		if i > 0 and i < pts.size() - 1:
+			tangent = (pts[i + 1] - pts[i - 1]) * 0.22
+		curve.add_point(pts[i], -tangent, tangent)
+	var length := curve.get_baked_length()
+
+	var anim := player.get("anim") as AnimationPlayer
+	var run_name: String = player.get("run_anim")
+	var idle_name: String = player.get("idle_anim")
+	var model := player.get_node_or_null("Matko") as Node3D
+	var walk_speed: float = player.get("speed")
+	var accel := 6.0
+	var dist := 0.0
+	var v := 0.0
+	var step_timer := 0.1
+	var fired: Array[bool] = []
+	for t in triggers:
+		fired.append(false)
+
+	while dist < length - 0.02 and not _skip:
+		var dt := get_process_delta_time()
+		var stop_v := sqrt(2.0 * accel * maxf(length - dist, 0.0))
+		v = minf(minf(v + accel * dt, max_speed), stop_v + 0.2)
+		dist = minf(dist + v * dt, length)
+		var pos := curve.sample_baked(dist, true)
+		player.global_position = Vector3(pos.x, 0.0, pos.z)
+
+		var ahead := curve.sample_baked(minf(dist + 0.8, length), true) - pos
+		if model != null and Vector2(ahead.x, ahead.z).length() > 0.05:
+			model.rotation.y = lerp_angle(model.rotation.y, atan2(ahead.x, ahead.z), 1.0 - exp(-9.0 * dt))
+		if anim != null and run_name != "":
+			if v > 0.35:
+				if anim.current_animation != run_name:
+					anim.play(run_name, 0.25)
+				anim.speed_scale = clampf(v / walk_speed, 0.5, 1.2)
+				step_timer -= dt * clampf(v / walk_speed, 0.5, 1.2)
+				if step_timer <= 0.0:
+					step_timer = 0.36
+					if player.has_method("_play_step"):
+						player.call("_play_step")
+			elif idle_name != "" and anim.current_animation != idle_name:
+				anim.play(idle_name, 0.3)
+				anim.speed_scale = 1.0
+
+		for i in triggers.size():
+			if not fired[i] and pos.z < float(triggers[i][0]):
+				fired[i] = true
+				(triggers[i][1] as Callable).call()
+		await get_tree().process_frame
+
+	if anim != null and idle_name != "":
+		anim.play(idle_name, 0.3)
+		anim.speed_scale = 1.0
+
+
+func _turn_model(player: Node3D, yaw: float, time: float) -> void:
+	var model := player.get_node_or_null("Matko") as Node3D
+	if model == null:
+		return
+	var target := model.rotation.y + angle_difference(model.rotation.y, yaw)
+	create_tween().tween_property(model, "rotation:y", target, time).set_trans(Tween.TRANS_SINE)
 
 
 func _walk_to(player: CharacterBody3D, target: Vector3, speed: float) -> void:

@@ -13,10 +13,11 @@ const PLANET_TEXTURES := [
 	"res://Assets/Sprites/planets/planet02.png",
 ]
 const MENU_X := 110.0
-const HERO_POS := Vector3(2.4, 0.0, 0.0)
-const PLANETOID_RADIUS := 1.6
-const CAM_POS := Vector3(0.0, 1.3, 8.6)
-const CAM_LOOK := Vector3(0.6, 0.8, 0.0)
+const HERO_POS := Vector3(2.9, 0.0, 0.0)
+const PLANETOID_RADIUS := 2.3
+const PLANET_SPIN := 0.1  # rad/s
+const CAM_POS := Vector3(0.0, 1.6, 10.2)
+const CAM_LOOK := Vector3(0.7, 1.15, 0.0)
 
 const SKY_SHADER := "res://Scripts/Polish/space_sky.gdshader"
 
@@ -26,7 +27,8 @@ void fragment() {
 	vec2 uv = UV - 0.5;
 	float v = smoothstep(0.38, 0.95, length(uv * vec2(1.0, 1.15)));
 	float side = (1.0 - smoothstep(0.0, 0.5, UV.x)) * 0.55;
-	COLOR = vec4(0.005, 0.005, 0.03, clamp(v * 0.75 + side, 0.0, 0.9));
+	float bottom = smoothstep(0.78, 1.0, UV.y) * 0.55;  // mirnejše ozadje za namige tipk
+	COLOR = vec4(0.005, 0.005, 0.03, clamp(v * 0.75 + side + bottom, 0.0, 0.92));
 }
 """
 
@@ -83,11 +85,12 @@ func _process(delta: float) -> void:
 		_far.position = Vector3(-_parallax.x * 0.8, _parallax.y * 0.4, 0.0)
 
 	if _planetoid != null:
-		_planetoid.rotation.y += delta * 0.12
+		_planetoid.rotation.y += delta * PLANET_SPIN
 	if _ring != null:
 		_ring.rotate_object_local(Vector3.UP, delta * 0.25)
 	if _matko != null:
-		_matko.rotation.y = -0.45 + sin(_time * 0.45) * 0.12
+		# Matko stoji na planetu, zato se vrti skupaj z njim (enaka smer in hitrost)
+		_matko.rotation.y = -0.45 + (_planetoid.rotation.y if _planetoid != null else 0.0)
 
 	for i in _rocks.size():
 		var r := _rocks[i]
@@ -259,7 +262,9 @@ func _add_matko() -> void:
 	if _anim == null:
 		return
 	_idle = _find_anim("idle")
-	_jump = _find_anim("jump")
+	# Animacije skoka iz modela NE uporabljamo (izgleda kot počep in pusti
+	# kosti v napačni pozi) – Matko v meniju le stoji in se počasi obrača.
+	_jump = ""
 	if _idle != "":
 		_anim.get_animation(_idle).loop_mode = Animation.LOOP_LINEAR
 		_anim.play(_idle)
@@ -359,7 +364,8 @@ func _build_ui() -> void:
 
 	var title := UiKit.title_label("MATKO", 132)
 	_menu.add_child(title)
-	var caption := UiKit.caption_label("Vesoljska pustolovščina med planeti znanja", 17)
+	var caption := UiKit.caption_label("Vesoljska pustolovščina med planeti znanja", 14)
+	caption.add_theme_font_override("font", UiKit.display_font(700, 3))
 	_menu.add_child(caption)
 
 	var spacer := Control.new()
@@ -468,15 +474,13 @@ func _on_start() -> void:
 	_starting = true
 	for b in _items:
 		b.disabled = true
-	if _anim != null and _jump != "":
-		_anim.play(_jump, 0.1)
 
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(_menu, "modulate:a", 0.0, 0.4)
 	t.tween_property(_menu, "position:x", MENU_X - 60.0, 0.5)
 	t.tween_property(_hints, "modulate:a", 0.0, 0.3)
-	t.tween_property(self, "_dolly", -3.2, 1.1)
-	t.tween_property(self, "_look_shift", HERO_POS - CAM_LOOK + Vector3(0.0, 0.8, 0.0), 1.1)
+	t.tween_property(self, "_dolly", -2.2, 1.2)
+	t.tween_property(self, "_look_shift", (HERO_POS - CAM_LOOK) * 0.6 + Vector3(0.0, 0.9, 0.0), 1.2)
 	await get_tree().create_timer(0.55).timeout
 	GameState.start_game()
 
@@ -487,14 +491,12 @@ func _on_continue() -> void:
 	_starting = true
 	for b in _items:
 		b.disabled = true
-	if _anim != null and _jump != "":
-		_anim.play(_jump, 0.1)
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(_menu, "modulate:a", 0.0, 0.4)
 	t.tween_property(_menu, "position:x", MENU_X - 60.0, 0.5)
 	t.tween_property(_hints, "modulate:a", 0.0, 0.3)
-	t.tween_property(self, "_dolly", -3.2, 1.1)
-	t.tween_property(self, "_look_shift", HERO_POS - CAM_LOOK + Vector3(0.0, 0.8, 0.0), 1.1)
+	t.tween_property(self, "_dolly", -2.2, 1.2)
+	t.tween_property(self, "_look_shift", (HERO_POS - CAM_LOOK) * 0.6 + Vector3(0.0, 0.9, 0.0), 1.2)
 	await get_tree().create_timer(0.55).timeout
 	if not SaveGame.continue_game():
 		GameState.start_game()

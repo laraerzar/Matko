@@ -55,7 +55,7 @@ func planet_completed(id: String) -> void:
 
 	# Konfeti: dva "topova" spodaj + dež z vrha
 	for side in [-1.0, 1.0]:
-		var cannon := _make_confetti(90)
+		var cannon := _make_confetti(55)
 		cannon.position = Vector2(vp.x * 0.5 + side * vp.x * 0.46, vp.y + 10.0)
 		cannon.direction = Vector2(-side * 0.35, -1.0)
 		cannon.spread = 22.0
@@ -63,7 +63,7 @@ func planet_completed(id: String) -> void:
 		cannon.initial_velocity_max = vp.y * 1.4
 		root.add_child(cannon)
 		cannon.emitting = true
-	var rain := _make_confetti(120)
+	var rain := _make_confetti(70)
 	rain.position = Vector2(vp.x * 0.5, -20.0)
 	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	rain.emission_rect_extents = Vector2(vp.x * 0.5, 10.0)
@@ -223,7 +223,7 @@ func _decorate_ending(scene: Node) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	for side in [-1.0, 1.0]:
-		var cannon := _make_confetti(110)
+		var cannon := _make_confetti(65)
 		cannon.position = Vector2(vp.x * 0.5 + side * vp.x * 0.46, vp.y + 10.0)
 		cannon.direction = Vector2(-side * 0.35, -1.0)
 		cannon.spread = 22.0
