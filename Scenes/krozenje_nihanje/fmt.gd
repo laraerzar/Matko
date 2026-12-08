@@ -1,6 +1,6 @@
 extends RefCounted
 
-# slovenski zapis števil za vse mini igre planeta: decimalna vejica, eksponent z ·10ⁿ
+# slovenski zapis števil za mini igre obeh fizikalnih planetov: decimalna vejica, eksponent z ·10ⁿ
 const SUPERSCRIPT := {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻"}
 
 # število z največ `decimals` decimalkami

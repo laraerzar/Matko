@@ -18,8 +18,3 @@ static func period(l: float, g: float) -> float:
 # dolžina, pri kateri ima nihalo nihajni čas t
 static func length_for_period(t: float, g: float) -> float:
 	return g * t * t / (TAU * TAU)
-
-# g iz izmerjenega časa n nihajev pri dolžini l
-static func g_from_measurement(l: float, n: int, time: float) -> float:
-	var t := time / n
-	return TAU * TAU * l / (t * t)

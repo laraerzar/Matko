@@ -4,6 +4,7 @@ extends Control
 # korak 0: hitrost za krožno tirnico; 1: obhodni čas; 2: polmer stacionarne tirnice; 3: čas potovanja signala
 const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/orbit/orbit_physics.gd")
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 2
 const EARTH := {"name": "Zemlja", "gm": 3.986e14, "gm_text": "3,986·10¹⁴", "radius": 6.371e6, "day": 86164.0}
 const PLANETS := [
@@ -229,17 +230,13 @@ func _draw_view() -> void:
 		view.draw_rect(Rect2(sat - Vector2(5, 5), Vector2(10, 10)), COLOR_SAT)
 		view.draw_line(sat - Vector2(14, 0), sat + Vector2(14, 0), COLOR_SAT, 2.0)
 
-	var scale_text := "%d min" % roundi(time_scale / 60.0) if time_scale < 3600.0 else "%s h" % _num(time_scale / 3600.0)
+	var scale_text := "%d min" % roundi(time_scale / 60.0) if time_scale < 3600.0 else "%s h" % F.num(time_scale / 3600.0, 1)
 	_draw_text(Vector2(20, 36), "%s · 1 s igre = %s" % [planet.name, scale_text], Color.WHITE)
 	if counting:
 		_draw_text(Vector2(20, 84), "t = %d s" % roundi(sim_time), Color.YELLOW)
 
 func _draw_text(pos: Vector2, text: String, color: Color) -> void:
 	view.draw_string(ThemeDB.fallback_font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
-
-# slovenski zapis števila z decimalno vejico
-func _num(value: float) -> String:
-	return str(snappedf(value, 0.1)).replace(".", ",")
 
 func _back() -> void:
 	get_tree().change_scene_to_file(HUB_SCENE)

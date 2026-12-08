@@ -4,6 +4,7 @@ extends Control
 # korak 0: k iz raztezka; 1: nastavi maso za ciljni T; 2: amplituda iz W; 3: v_max; 4: čas, ko je W_k = W_pr
 const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/spring/spring_physics.gd")
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 1
 const PX_PER_M := 1100.0
 const X_RANGE := 0.16 # m, navpično merilo grafa x(t)
@@ -111,27 +112,27 @@ func _enter_step(new_step: int) -> void:
 		line.visible = step > 0
 	match step:
 		0:
-			task_label.text = "Na navpično vzmet obesimo utež z maso m = %d g. Vzmet se raztegne za Δx = %s cm.\nIzračunaj koeficient vzmeti k (g = 9,81 m/s²)." % [roundi(m_known * 1000.0), _num(dx_known * 100.0)]
+			task_label.text = "Na navpično vzmet obesimo utež z maso m = %d g. Vzmet se raztegne za Δx = %s cm.\nIzračunaj koeficient vzmeti k (g = 9,81 m/s²)." % [roundi(m_known * 1000.0), F.num(dx_known * 100.0)]
 			hint_text = "V ravnovesju je sila vzmeti enaka teži uteži:\nk·Δx = m·g  →  k = m·g / Δx   (m v kg, Δx v m)"
 			answer_panel.ask(P.stiffness(m_known, dx_known), "N/m")
 		1:
 			t_target = snappedf(P.period(randf_range(0.2, 1.0), k), 0.01)
 			_swing(mass_slider.value / 1000.0, START_A)
-			task_label.text = "Isto vzmet (k = %s N/m) vpnemo vodoravno, telo drsi brez trenja.\nNastavi maso telesa tako, da bo nihajni čas T = %s s, in jo preveri.\nZa fine premike uporabi puščici na tipkovnici." % [_num(k), _num(t_target)]
+			task_label.text = "Isto vzmet (k = %s N/m) vpnemo vodoravno, telo drsi brez trenja.\nNastavi maso telesa tako, da bo nihajni čas T = %s s, in jo preveri.\nZa fine premike uporabi puščici na tipkovnici." % [F.num(k), F.num(t_target)]
 			hint_text = "T = 2π·√(m/k)  →  m = k·T² / (4π²)"
 			mass_feedback.text = ""
 		2:
 			energy = snappedf(P.elastic(k, randf_range(0.08, 0.15)), 0.01)
-			task_label.text = "Telo (m = %d g, k = %s N/m) naj niha tako, da bo njegova največja kinetična energija W = %s J.\nKolikšna mora biti amplituda A? (na tri decimalke)" % [roundi(m * 1000.0), _num(k), _num(energy)]
+			task_label.text = "Telo (m = %d g, k = %s N/m) naj niha tako, da bo njegova največja kinetična energija W = %s J.\nKolikšna mora biti amplituda A? (na tri decimalke)" % [roundi(m * 1000.0), F.num(k), F.num(energy)]
 			hint_text = "W_k,max = W_pr,max = ½·k·A²  →  A = √(2W/k)"
 			answer_panel.ask(P.amplitude(energy, k), "m")
 		3:
 			_swing(m, P.amplitude(energy, k))
-			task_label.text = "Telo niha z amplitudo A = %s m (m = %d g, k = %s N/m).\nKolikšna je njegova največja hitrost?" % [_num(amp, 0.001), roundi(m * 1000.0), _num(k)]
+			task_label.text = "Telo niha z amplitudo A = %s m (m = %d g, k = %s N/m).\nKolikšna je njegova največja hitrost?" % [F.num(amp, 3), roundi(m * 1000.0), F.num(k)]
 			hint_text = "½·m·v_max² = ½·k·A²  →  v_max = A·√(k/m)"
 			answer_panel.ask(P.v_max(amp, k, m), "m/s")
 		4:
-			task_label.text = "Telo spustimo iz skrajne lege (m = %d g, k = %s N/m).\nPo kolikšnem času sta kinetična in prožnostna energija prvič enaki? (na tri decimalke)" % [roundi(m * 1000.0), _num(k)]
+			task_label.text = "Telo spustimo iz skrajne lege (m = %d g, k = %s N/m).\nPo kolikšnem času sta kinetična in prožnostna energija prvič enaki? (na tri decimalke)" % [roundi(m * 1000.0), F.num(k)]
 			hint_text = "x = A·cos(ωt). Energiji sta enaki pri x = A/√2, torej ωt = π/4:\nt = T/8,  T = 2π·√(m/k)"
 			answer_panel.ask(P.equal_energy_time(m, k), "s")
 
@@ -158,7 +159,7 @@ func _finish() -> void:
 	answer_panel.visible = false
 	hint_button.visible = false
 	hint_label.visible = false
-	task_label.text = "Vzmet je umerjena! Opazuj: pri t = T/8 = %s s sta W_k in W_pr enaki.\nKmalu se vrneš na planet …" % _num(window / 8.0, 0.001)
+	task_label.text = "Vzmet je umerjena! Opazuj: pri t = T/8 = %s s sta W_k in W_pr enaki.\nKmalu se vrneš na planet …" % F.num(window / 8.0, 3)
 	get_tree().create_timer(7.0).timeout.connect(_back)
 
 func _check_mass() -> void:
@@ -175,10 +176,6 @@ func _check_mass() -> void:
 func _toggle_hint() -> void:
 	hint_label.visible = not hint_label.visible
 	hint_label.text = hint_text
-
-# slovenski zapis števila z decimalno vejico
-func _num(value: float, precision: float = 0.01) -> String:
-	return str(snappedf(value, precision)).replace(".", ",")
 
 func _x_rect() -> Rect2:
 	return Rect2(40, 190, view.size.x - 60, 160)
@@ -204,7 +201,7 @@ func _draw_view() -> void:
 	var xr := _x_rect()
 	view.draw_line(xr.position, Vector2(xr.position.x, xr.end.y), COLOR_AXIS, 2.0)
 	view.draw_line(Vector2(xr.position.x, xr.get_center().y), Vector2(xr.end.x, xr.get_center().y), COLOR_AXIS, 2.0)
-	_draw_text(xr.position + Vector2(8, 0), "x(t), okno %s s" % _num(window), COLOR_X)
+	_draw_text(xr.position + Vector2(8, 0), "x(t), okno %s s" % F.num(window), COLOR_X)
 
 	# stolpca energij in graf W(t)
 	var er := _energy_rect()
@@ -218,7 +215,7 @@ func _draw_view() -> void:
 	view.draw_line(Vector2(20, er.end.y), Vector2(130, er.end.y), COLOR_AXIS, 2.0)
 	view.draw_line(er.position, Vector2(er.position.x, er.end.y), COLOR_AXIS, 2.0)
 	view.draw_line(Vector2(er.position.x, er.end.y), er.end, COLOR_AXIS, 2.0)
-	_draw_text(er.position + Vector2(8, -6), "W_k(t) in W_pr(t), največ %s J" % _num(e_max, 0.001), Color.WHITE)
+	_draw_text(er.position + Vector2(8, -6), "W_k(t) in W_pr(t), največ %s J" % F.num(e_max, 3), Color.WHITE)
 	if demo:
 		var mark_x := er.position.x + er.size.x / 8.0
 		view.draw_line(Vector2(mark_x, er.position.y), Vector2(mark_x, er.end.y), Color.YELLOW, 3.0)

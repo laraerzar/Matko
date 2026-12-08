@@ -4,7 +4,7 @@ extends Control
 # korak 0: število elektronov N; 1: napetost za lebdenje; 2: delo A v J in eV; 3: hitrost v B
 const HUB_SCENE := "res://Scenes/elektrika_magnetizem/elektrika_planet.tscn"
 const P = preload("res://Scenes/elektrika_magnetizem/droplet/droplet_physics.gd")
-const F = preload("res://Scenes/elektrika_magnetizem/fmt.gd")
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 0
 const SLOW := 30.0 # upočasnitev časa, sicer kapljica pade v nekaj stotinkah sekunde
 const GAP_PX := 360.0 # razmik plošč na zaslonu

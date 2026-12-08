@@ -4,7 +4,8 @@ extends Control
 # korak 0: L iz pretoka; 1: W in U₀; 2: f in λ; 3: uglasi postajo s ploščino S; 4: odstotek za krajšo λ
 const HUB_SCENE := "res://Scenes/elektrika_magnetizem/elektrika_planet.tscn"
 const P = preload("res://Scenes/elektrika_magnetizem/lc_circuit/lc_circuit_physics.gd")
-const F = preload("res://Scenes/elektrika_magnetizem/fmt.gd")
+const CAP = preload("res://Scenes/elektrika_magnetizem/capacitor/capacitor_physics.gd") # kapaciteta ploščnega kondenzatorja
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 2
 const DISPLAY_F := 0.5 # Hz, s takšno frekvenco krog niha na zaslonu pri C₀
 const WINDOW := 4.0 # s, drseče okno grafa energij
@@ -58,7 +59,7 @@ func _ready() -> void:
 	f0 = P.frequency(l, c0)
 	slow = f0 / DISPLAY_F
 	d_cap = snappedf(randf_range(0.05, 0.2), 0.01) * 1e-3
-	s0 = c0 * d_cap / P.EPS0
+	s0 = c0 * d_cap / CAP.EPS0
 	f_station = snappedf(f0 * randf_range(1.2, 1.8), 1000.0)
 	shorten = [0.1, 0.15, 0.2, 0.25, 0.3].pick_random()
 	area_slider.min_value = snappedf(s0 * 0.1 * 1e4, 0.01)
@@ -69,7 +70,7 @@ func _ready() -> void:
 	hint_button.pressed.connect(_toggle_hint)
 	back_button.pressed.connect(_back)
 	answer_panel.answered.connect(_on_answered)
-	_set_capacitance(c0)
+	c = c0
 	q = i0 * sqrt(l * c0) # kondenzator na začetku nabit z vso energijo ½LI₀²
 	_enter_step(0)
 
@@ -92,11 +93,8 @@ func _we() -> float:
 func _wm() -> float:
 	return P.magnetic_energy(l, i)
 
-func _set_capacitance(new_c: float) -> void:
-	c = new_c
-
 func _set_area(value_cm2: float) -> void:
-	_set_capacitance(P.capacitance(value_cm2 * 1e-4, d_cap))
+	c = CAP.capacitance(value_cm2 * 1e-4, d_cap)
 	area_value.text = "S = %s cm²    C = %s F    f = %s kHz" % [F.num(value_cm2, 2), F.sci(c, 3), F.num(P.frequency(l, c) / 1000.0, 1)]
 
 func _enter_step(new_step: int) -> void:

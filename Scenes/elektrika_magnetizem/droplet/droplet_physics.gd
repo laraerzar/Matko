@@ -2,7 +2,7 @@ extends RefCounted
 
 # fizika oljne kapljice med vodoravnima ploščama brez Jolta; os y kaže navzgor
 # kapljica je pozitivno nabita (izgubila je elektrone), spodnja plošča je pozitivna
-const E_CHARGE := 1.602176634e-19 # C, osnovni naboj
+const E_CHARGE = preload("res://Scenes/elektrika_magnetizem/capacitor/capacitor_physics.gd").E_CHARGE # C, osnovni naboj
 const G := 9.81 # m/s²
 const SUBSTEPS := 10
 
@@ -14,13 +14,6 @@ static func step(y: float, v: float, q: float, m: float, u: float, d: float, g: 
 		v += a * h
 		y += v * h
 	return [y, v]
-
-# rezultanta električne in teže (pozitivna navzgor)
-static func net_force(q: float, m: float, u: float, d: float, g: float) -> float:
-	return q * u / d - m * g
-
-static func electron_count(q: float) -> int:
-	return roundi(q / E_CHARGE)
 
 # napetost, pri kateri kapljica lebdi: qU/d = mg
 static func float_voltage(m: float, q: float, d: float, g: float) -> float:

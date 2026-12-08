@@ -4,7 +4,7 @@ extends Control
 # korak 0: kapaciteta C; 1: naboj Q in energija W; 2: napetost, da delec zadene režo; 3: hitrost ob udarcu v ploščo
 const HUB_SCENE := "res://Scenes/elektrika_magnetizem/elektrika_planet.tscn"
 const P = preload("res://Scenes/elektrika_magnetizem/capacitor/capacitor_physics.gd")
-const F = preload("res://Scenes/elektrika_magnetizem/fmt.gd")
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 1
 const PLATE_PX := 460.0 # dolžina plošč na zaslonu
 const GAP_PX := 260.0 # razmik plošč na zaslonu; prečna smer je zato povečana

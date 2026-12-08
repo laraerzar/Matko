@@ -4,6 +4,7 @@ extends Control
 # korak 0: izmeri 10 nihajev → g; 1: nastavi dolžino za ciljni T; 2: dvig h; 3: največja hitrost v
 const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/pendulum/pendulum_physics.gd")
+const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 0
 const N_SWINGS := 10
 const PX_PER_M := 160.0
@@ -54,7 +55,8 @@ func _ready() -> void:
 	_enter_step(0)
 
 func _physics_process(delta: float) -> void:
-	var s := P.step(theta, omega, g_true, length, delta)
+	# od koraka 1 niha z igralčevim g, da se nastavljena dolžina ujema s ciljnim T tudi na štoparici
+	var s := P.step(theta, omega, g_true if step == 0 else g_player, length, delta)
 	theta = s[0]
 	omega = s[1]
 	if stopwatch_running:
@@ -79,24 +81,24 @@ func _enter_step(new_step: int) -> void:
 	answer_panel.visible = step != 1
 	match step:
 		0:
-			task_label.text = "Pristal si na planetu z neznanim težnim pospeškom g. Nihalo je dolgo l = %s m.\nS štoparico izmeri čas %d nihajev in izračunaj g planeta." % [_num(l_known), N_SWINGS]
+			task_label.text = "Pristal si na planetu z neznanim težnim pospeškom g. Nihalo je dolgo l = %s m.\nS štoparico izmeri čas %d nihajev in izračunaj g planeta." % [F.num(l_known), N_SWINGS]
 			hint_text = "T = 2π·√(l/g)  →  g = 4π²·l / T²\nEn nihaj: utež gre tja in nazaj do iste lege. T = t / %d." % N_SWINGS
 			answer_panel.tolerance = MEASURE_TOL
 			answer_panel.ask(g_true, "m/s²")
 		1:
 			t_target = snappedf(P.period(randf_range(0.4, 2.5), g_player), 0.1)
-			task_label.text = "Uro ladje moramo umeriti: nihalo naj ima nihajni čas T = %s s.\nZ drsnikom nastavi dolžino (g = %s m/s²) in jo preveri." % [_num(t_target), _num(g_player)]
+			task_label.text = "Uro ladje moramo umeriti: nihalo naj ima nihajni čas T = %s s.\nZ drsnikom nastavi dolžino (g = %s m/s²) in jo preveri." % [F.num(t_target), F.num(g_player)]
 			hint_text = "T = 2π·√(l/g)  →  l = g·T² / (4π²)"
 			length_feedback.text = ""
 		2:
 			phi = deg_to_rad(randi_range(20, 40))
 			_swing(length, phi)
-			task_label.text = "Nihalo (l = %s m) odmaknemo za φ = %d° in spustimo.\nZa koliko se utež pri odmiku dvigne glede na najnižjo lego?" % [_num(length), roundi(rad_to_deg(phi))]
+			task_label.text = "Nihalo (l = %s m) odmaknemo za φ = %d° in spustimo.\nZa koliko se utež pri odmiku dvigne glede na najnižjo lego?" % [F.num(length), roundi(rad_to_deg(phi))]
 			hint_text = "h = l·(1 − cos φ)"
 			answer_panel.tolerance = 0.02
 			answer_panel.ask(length * (1.0 - cos(phi)), "m")
 		3:
-			task_label.text = "Kolikšna je največja hitrost uteži (l = %s m, φ = %d°, g = %s m/s²)?" % [_num(length), roundi(rad_to_deg(phi)), _num(g_player)]
+			task_label.text = "Kolikšna je največja hitrost uteži (l = %s m, φ = %d°, g = %s m/s²)?" % [F.num(length), roundi(rad_to_deg(phi)), F.num(g_player)]
 			hint_text = "Energijski zakon: m·g·h = ½·m·v²  →  v = √(2·g·h),  h = l·(1 − cos φ)"
 			answer_panel.ask(sqrt(2.0 * g_player * length * (1.0 - cos(phi))), "m/s")
 		4:
@@ -120,7 +122,7 @@ func _check_length() -> void:
 	_swing(length_slider.value, deg_to_rad(8.0))
 	var target := P.length_for_period(t_target, g_player)
 	if absf(length - target) <= target * 0.02:
-		length_feedback.text = "Pravilno! l = %s m" % _num(length)
+		length_feedback.text = "Pravilno! l = %s m" % F.num(length)
 		length_check.disabled = true # dvojni klik ne sme dvakrat preskočiti koraka
 		get_tree().create_timer(1.5).timeout.connect(_enter_step.bind(2))
 	else:
@@ -130,9 +132,8 @@ func _check_length() -> void:
 func _toggle_hint() -> void:
 	hint_label.visible = not hint_label.visible
 	hint_label.text = hint_text
-	if step <= 1: # čas enega nihaja pri dolžini, s katero nihalo trenutno niha
-		hint_label.text += "
-Čas enega nihaja pri l = %s m: T = %s s" % [_num(length), _num(P.period(length, g_true))]
+	if step == 1: # v koraku 0 bi ta vrstica izdala g, zato le pri nastavljanju dolžine
+		hint_label.text += "\nČas enega nihaja pri l = %s m: T = %s s" % [F.num(length), F.num(P.period(length, g_player))]
 
 func _toggle_stopwatch() -> void:
 	stopwatch_running = not stopwatch_running
@@ -146,10 +147,6 @@ func _reset_stopwatch() -> void:
 
 func _update_stopwatch() -> void:
 	stopwatch_label.text = ("%.2f s" % stopwatch_time).replace(".", ",")
-
-# slovenski zapis števila z decimalno vejico
-func _num(x: float) -> String:
-	return str(snappedf(x, 0.01)).replace(".", ",")
 
 func _draw_pendulum() -> void:
 	var pivot := Vector2(view.size.x * 0.5, 60.0)
