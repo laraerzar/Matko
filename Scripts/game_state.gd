@@ -57,26 +57,36 @@ func start_game() -> void:
 	MarketGameProgress.reset()
 	NumbersGameProgress.reset()
 	total_mistakes = 0
+	_finishing = false
 	go_to_planet(PLANET_ORDER[0])
 
 func go_to_planet(id: String) -> void:
 	current_planet = id
-	_change_scene(PLANETS[id]["scene"])
+	_change_scene(PLANETS[id]["scene"], PLANETS[id]["name"], PLANETS[id]["desc"])
 
 # to pokliče vsak planet, ko je opravljen.
+var _finishing := false
+
 func finish_planet(id: String, mistakes: int) -> void:
+	if _finishing:
+		return
+	_finishing = true
 	if not is_completed(id):
 		completed_planets.append(id)
 	total_mistakes += mistakes
+	# Proslava (konfeti + "Planet opravljen!"), nato naprej
+	await Celebration.planet_completed(id)
+	_finishing = false
 	if next_planet() == "":
 		current_planet = ""
 		_change_scene(ENDING_SCENE)
 	else:
-		_change_scene(STATION_SCENE)
+		_change_scene(STATION_SCENE, "Vesoljska postaja", "Izberi naslednji cilj")
 
-func _change_scene(path: String) -> void:
+func _change_scene(path: String, title: String = "", subtitle: String = "") -> void:
 	var target := path
 	if not ResourceLoader.exists(path):
 		push_warning("Scena ne obstaja, nalagam začasno: " + path)
 		target = PLACEHOLDER_SCENE
-	get_tree().change_scene_to_file.call_deferred(target)
+	# Mehak prehod (zatemnitev) namesto takojšnje menjave scene
+	SceneTransition.change_scene.call_deferred(target, title, subtitle)
