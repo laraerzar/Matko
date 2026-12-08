@@ -1,0 +1,280 @@
+[gd_scene format=3 uid="uid://n0fgo8k7omwh"]
+
+[ext_resource type="Script" uid="uid://1fagx8nxwy3p" path="res://Scenes/Misc/calculator/calculator.gd" id="1_2rwsv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.82, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.2, 0.3, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_key"]
+bg_color = Color(0.13, 0.19, 0.29, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+bg_color = Color(0.1, 0.14, 0.23, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme_calculator"]
+default_font_size = 21
+Button/colors/font_color = Color(0.92, 0.96, 1, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_focus")
+Button/styles/hover = SubResource("StyleBoxFlat_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_key")
+Button/styles/pressed = SubResource("StyleBoxFlat_pressed")
+GridContainer/constants/h_separation = 6
+GridContainer/constants/v_separation = 6
+HBoxContainer/constants/separation = 6
+VBoxContainer/constants/separation = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_display"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.065, 0.095, 0.16, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calculate"]
+bg_color = Color(0.23, 0.39, 0.68, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Calculator" type="VBoxContainer" unique_id=1723894221]
+custom_minimum_size = Vector2(460, 0)
+offset_right = 460.0
+theme = SubResource("Theme_calculator")
+script = ExtResource("1_2rwsv")
+
+[node name="Equation" type="PanelContainer" parent="." unique_id=1824420490]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_display")
+
+[node name="Row" type="HBoxContainer" parent="Equation" unique_id=278165568]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TargetSymbol" type="Label" parent="Equation/Row" unique_id=704597160]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.83, 1, 1)
+theme_override_font_sizes/font_size = 27
+text = "?"
+
+[node name="EqualsSign" type="Label" parent="Equation/Row" unique_id=987242871]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 27
+text = "="
+
+[node name="Display" type="Label" parent="Equation/Row" unique_id=729672339]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 27
+autowrap_mode = 3
+
+[node name="ResultEqualsSign" type="Label" parent="Equation/Row" unique_id=2007354017]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 27
+text = "="
+
+[node name="Result" type="Label" parent="Equation/Row" unique_id=32300395]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.83, 1, 1)
+theme_override_font_sizes/font_size = 27
+text = "—"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="Symbols" type="HBoxContainer" parent="." unique_id=2046247302]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="ScientificKeys" type="HBoxContainer" parent="." unique_id=1937105184]
+layout_mode = 2
+
+[node name="SinButton" type="Button" parent="ScientificKeys" unique_id=741792890]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Sinus kota v stopinjah"
+text = "sin"
+
+[node name="ArcsinButton" type="Button" parent="ScientificKeys" unique_id=1508045486]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Arkus sinus vrne kot v stopinjah"
+text = "arcsin"
+
+[node name="OpenParenButton" type="Button" parent="ScientificKeys" unique_id=1050526603]
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 2
+text = "("
+
+[node name="CloseParenButton" type="Button" parent="ScientificKeys" unique_id=877390235]
+custom_minimum_size = Vector2(44, 40)
+layout_mode = 2
+text = ")"
+
+[node name="AngleMode" type="Label" parent="ScientificKeys" unique_id=1549549051]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.83, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "DEG"
+horizontal_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="." unique_id=1060899589]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Keypad" type="GridContainer" parent="Keys" unique_id=2098437048]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+
+[node name="Digit7" type="Button" parent="Keys/Keypad" unique_id=932201803]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "7"
+
+[node name="Digit8" type="Button" parent="Keys/Keypad" unique_id=210131666]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "8"
+
+[node name="Digit9" type="Button" parent="Keys/Keypad" unique_id=1791178877]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "9"
+
+[node name="Digit4" type="Button" parent="Keys/Keypad" unique_id=312012869]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "4"
+
+[node name="Digit5" type="Button" parent="Keys/Keypad" unique_id=1123152793]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "5"
+
+[node name="Digit6" type="Button" parent="Keys/Keypad" unique_id=1206525834]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "6"
+
+[node name="Digit1" type="Button" parent="Keys/Keypad" unique_id=917271768]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1"
+
+[node name="Digit2" type="Button" parent="Keys/Keypad" unique_id=1707472664]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2"
+
+[node name="Digit3" type="Button" parent="Keys/Keypad" unique_id=2068607412]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3"
+
+[node name="ClearButton" type="Button" parent="Keys/Keypad" unique_id=160970879]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "C"
+
+[node name="Digit0" type="Button" parent="Keys/Keypad" unique_id=1454207035]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0"
+
+[node name="DecimalButton" type="Button" parent="Keys/Keypad" unique_id=628171296]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "."
+
+[node name="Operators" type="GridContainer" parent="Keys" unique_id=855761729]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+
+[node name="AddButton" type="Button" parent="Keys/Operators" unique_id=873469156]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+"
+
+[node name="MultiplyButton" type="Button" parent="Keys/Operators" unique_id=1014887717]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "*"
+
+[node name="SubtractButton" type="Button" parent="Keys/Operators" unique_id=1241894150]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "-"
+
+[node name="DivideButton" type="Button" parent="Keys/Operators" unique_id=2033986221]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "/"
+
+[node name="CalculateButton" type="Button" parent="." unique_id=2053887091]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_calculate")
+text = "Calculate"
+
+[node name="Feedback" type="Label" parent="." unique_id=2104023053]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 2
