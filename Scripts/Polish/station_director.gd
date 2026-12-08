@@ -1266,26 +1266,27 @@ func board_and_depart(planet_id: String) -> void:
 	# KADER 1: mirna kamera ob vratih, Matka spremlja samo z obračanjem
 	_cut_to(gate_pos + Vector3(5.5, 3.0, 6.5) * k, player.global_position + Vector3(0, 1.5 * k, 0))
 	_cam_mode = "watch"
-	await _wait(0.25)
-	var start := player.global_position
-	var approach := Vector3(lerpf(start.x, GATE_X, 0.65), 0.0, maxf(start.z, EDGE_Z + 3.4))
-	await _walk_path(player, [approach, Vector3(GATE_X, 0.0, EDGE_Z + 1.5)], walk)
+	# Vrata se odprejo takoj, Matko pa gre brez ustavljanja od tam, kjer je pritisnil E:
+	# naravnost pred vrata (nikoli nazaj), skozi vrata in čez most do ladje.
+	_set_doors(_gate_doors, true, gate_pos + Vector3(0, 2, 0))
+	_set_doors(_hatch_doors, true, Vector3(GATE_X, 2.0, bridge_end))
+	await _wait(0.35)
 	if not _skip:
-		_set_doors(_gate_doors, true, gate_pos + Vector3(0, 2, 0))
-		await _wait(0.6)
-
-	# KADER 2 (rez, ko gre skozi vrata): od strani skozi steklo mostu
-	if not _skip:
-		_set_doors(_hatch_doors, true, Vector3(GATE_X, 2.0, bridge_end))
+		var start := player.global_position
+		var front := Vector3(GATE_X, 0.0, EDGE_Z + clampf(start.z - EDGE_Z, 0.9, 1.6))
+		var path: Array = []
+		if Vector2(start.x - front.x, start.z - front.z).length() > 0.6:
+			path.append(front)
+		path.append_array([
+			Vector3(GATE_X, 0.0, EDGE_Z - 1.0),
+			Vector3(GATE_X, 0.0, bridge_end + 1.5),
+			Vector3(GATE_X, 0.0, bridge_end - 0.9),
+		])
 		var close_gate := func(): _set_doors(_gate_doors, false, gate_pos + Vector3(0, 2, 0))
 		var cut_side := func():
 			_cut_to(Vector3(GATE_X + 6.5 * k, 2.4 * k, EDGE_Z - BRIDGE_LEN * 0.35),
 				player.global_position + Vector3(0, 1.5 * k, 0))
-		await _walk_path(player, [
-			Vector3(GATE_X, 0.0, EDGE_Z - 1.0),
-			Vector3(GATE_X, 0.0, bridge_end + 1.5),
-			Vector3(GATE_X, 0.0, bridge_end - 0.9),
-		], walk, [[EDGE_Z - 0.6, cut_side], [EDGE_Z - 1.8, close_gate]])
+		await _walk_path(player, path, walk, [[EDGE_Z - 0.6, cut_side], [EDGE_Z - 1.8, close_gate]])
 	var model := player.get_node_or_null("Matko") as Node3D
 	if model != null:
 		model.visible = false
@@ -1371,9 +1372,15 @@ func _walk_path(player: CharacterBody3D, points: Array, max_speed: float, trigge
 	var curve := Curve3D.new()
 	curve.bake_interval = 0.05
 	for i in pts.size():
+		# Mehak zavoj, a tangenta je krajša od sosednjih odsekov – tako krivulja
+		# nikoli ne naredi zanke ali koraka nazaj.
 		var tangent := Vector3.ZERO
 		if i > 0 and i < pts.size() - 1:
-			tangent = (pts[i + 1] - pts[i - 1]) * 0.22
+			var tin := pts[i] - pts[i - 1]
+			var tout := pts[i + 1] - pts[i]
+			if tin.length() > 0.01 and tout.length() > 0.01:
+				var dir := (tin.normalized() + tout.normalized()).normalized()
+				tangent = dir * 0.35 * minf(tin.length(), tout.length())
 		curve.add_point(pts[i], -tangent, tangent)
 	var length := curve.get_baked_length()
 
