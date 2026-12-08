@@ -693,6 +693,7 @@ func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_p
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.6, 0.3)
 	light.light_energy = 0.0
+	light.visible = false  # ugasnjena luč v Forward+ še vedno stane – skrijemo jo
 	light.omni_range = r * s * 8.0
 	light.position = Vector3(0, -r, 0)
 	eng.add_child(light)
@@ -778,7 +779,12 @@ func _set_jets(jets: Array[Node3D], power: float, time: float) -> void:
 		tw.tween_method(_set_intensity.bind(eng.get_meta("glow")), from * 1.6, power * 1.6, time)
 		tw.tween_property(eng.get_meta("flame"), "scale", Vector3(1.0, maxf(0.01, 0.3 + power * 0.7), 1.0), time)
 		tw.tween_property(eng.get_meta("hot"), "emission_energy_multiplier", power * 5.0, time)
-		tw.tween_property(eng.get_meta("light"), "light_energy", power * 5.0, time)
+		var light := eng.get_meta("light") as OmniLight3D
+		tw.tween_property(light, "light_energy", power * 5.0, time)
+		if power > 0.0:
+			light.visible = true
+		else:
+			tw.finished.connect(func(): light.visible = eng.get_meta("power", 0.0) > 0.0)
 		eng.set_meta("power", power)
 
 

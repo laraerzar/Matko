@@ -107,6 +107,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------- 3D svet ----------
 
+var _vp: SubViewport
+
+
+func _on_graphics_changed() -> void:
+	Settings.apply_viewport(_vp)
+
+
 func _build_world() -> void:
 	var container := SubViewportContainer.new()
 	container.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -116,9 +123,11 @@ func _build_world() -> void:
 
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	container.add_child(vp)
+	# Glajenje robov in ločljivost glede na nastavitev kakovosti grafike
+	_vp = vp
+	Settings.apply_viewport(vp)
+	Settings.graphics_changed.connect(_on_graphics_changed)
 
 	# Okolje: nebo s shaderjem, glow za zvezde in robne luči
 	var sky_mat := ShaderMaterial.new()
