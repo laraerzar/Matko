@@ -65,6 +65,7 @@ func setup(station_node: Node3D) -> void:
 	_build_safety_walls()
 	_measure_matko()
 	_build_gate()
+	_build_gate_interaction()
 	_build_bridge()
 	_dock_ship()
 	_build_departure_board()
@@ -466,11 +467,18 @@ func _build_jets() -> void:
 		_flame_noise.noise = noise
 	var b := _aabb_local(_ship)
 	var c := b.get_center()
-	var main_r := minf(b.size.x, b.size.y) * 0.075
-	for side in [-1.0, 1.0]:
-		_main_jets.append(_make_engine(
-			Vector3(c.x + side * b.size.x * 0.2, b.position.y + b.size.y * 0.4, b.end.z + main_r * 0.35),
-			Vector3.BACK, main_r, b.size.z * 0.55, true))
+	# Glavna motorja: plamen naj prihaja iz odprtin, ki jih ima model zadaj.
+	# Če jih ne najdemo, dodamo svoji gondoli s šobama.
+	var openings := _find_rear_openings(b)
+	if not openings.is_empty():
+		for o in openings:
+			_main_jets.append(_make_engine(o["pos"], Vector3.BACK, o["radius"], b.size.z * 0.3, false, false))
+	else:
+		var main_r := minf(b.size.x, b.size.y) * 0.075
+		for side in [-1.0, 1.0]:
+			_main_jets.append(_make_engine(
+				Vector3(c.x + side * b.size.x * 0.2, b.position.y + b.size.y * 0.4, b.end.z + main_r * 0.35),
+				Vector3.BACK, main_r, b.size.z * 0.3, true))
 	var lift_r := minf(b.size.x, b.size.z) * 0.035
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -480,9 +488,123 @@ func _build_jets() -> void:
 	_build_smoke()
 
 
+## Poišče odprtine (izpušne šobe) na zadnji strani modela: mreža žarkov od zadaj
+## proti ladji. Celica je v odprtini, če žarek zadene globlje in je v vseh štirih
+## smereh obdana z bližjo površino (zadnja stena ladje) – tako ne ujamemo robov.
+## Vrne do 4 največje odprtine: [{pos, radius}] v lokalnih koordinatah ladje.
+func _find_rear_openings(b: AABB) -> Array:
+	# Trikotniki modela v lokalnem prostoru ladje + njihove meje v XY (hitri izločitveni test)
+	var tris := PackedVector3Array()
+	var inv := _ship.global_transform.affine_inverse()
+	for node in _ship.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var xf := inv * mi.global_transform
+		for v in mi.mesh.get_faces():
+			tris.append(xf * v)
+	var tri_count := tris.size() / 3
+	if tri_count < 1:
+		return []
+	var mins := PackedVector2Array()
+	var maxs := PackedVector2Array()
+	mins.resize(tri_count)
+	maxs.resize(tri_count)
+	for t in tri_count:
+		var a := tris[t * 3]
+		var bb := tris[t * 3 + 1]
+		var cc := tris[t * 3 + 2]
+		mins[t] = Vector2(minf(a.x, minf(bb.x, cc.x)), minf(a.y, minf(bb.y, cc.y)))
+		maxs[t] = Vector2(maxf(a.x, maxf(bb.x, cc.x)), maxf(a.y, maxf(bb.y, cc.y)))
+
+	const NX := 22
+	const NY := 11
+	var cell := Vector2(b.size.x / NX, b.size.y / NY)
+	var start_z := b.end.z + 1.0
+	var depth: Array = []  # [y][x] -> z prvega zadetka ali NAN
+	for iy in NY:
+		var row: Array = []
+		for ix in NX:
+			var px := b.position.x + (ix + 0.5) * cell.x
+			var py := b.position.y + (iy + 0.5) * cell.y
+			var from := Vector3(px, py, start_z)
+			var best := NAN
+			for t in tri_count:
+				if px < mins[t].x or px > maxs[t].x or py < mins[t].y or py > maxs[t].y:
+					continue
+				var hit = Geometry3D.ray_intersects_triangle(from, Vector3.FORWARD, tris[t * 3], tris[t * 3 + 1], tris[t * 3 + 2])
+				if hit != null and (is_nan(best) or (hit as Vector3).z > best):
+					best = (hit as Vector3).z
+			row.append(best)
+		depth.append(row)
+
+	var thresh := b.size.z * 0.05
+	var open := {}
+	for iy in NY:
+		for ix in NX:
+			var z: float = depth[iy][ix]
+			if is_nan(z) or z < b.end.z - b.size.z * 0.5:
+				continue
+			var enclosed := true
+			for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var found := false
+				var k := 1
+				while k <= 8:
+					var nx: int = ix + o.x * k
+					var ny: int = iy + o.y * k
+					if nx < 0 or ny < 0 or nx >= NX or ny >= NY:
+						break
+					var nz: float = depth[ny][nx]
+					if is_nan(nz):
+						break  # zunaj ladje – ni odprtina, ampak rob
+					if nz > z + thresh:
+						found = true
+						break
+					k += 1
+				if not found:
+					enclosed = false
+					break
+			if enclosed:
+				open[Vector2i(ix, iy)] = z
+
+	# Združi sosednje celice v odprtine
+	var clusters: Array = []
+	var seen := {}
+	for key in open:
+		if seen.has(key):
+			continue
+		var stack: Array = [key]
+		var cells: Array = []
+		seen[key] = true
+		while not stack.is_empty():
+			var k: Vector2i = stack.pop_back()
+			cells.append(k)
+			for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = k + o
+				if open.has(n) and not seen.has(n):
+					seen[n] = true
+					stack.append(n)
+		if cells.size() >= 2:
+			clusters.append(cells)
+	clusters.sort_custom(func(x, y): return x.size() > y.size())
+
+	var result: Array = []
+	for cells in clusters.slice(0, 4):
+		var sum := Vector2.ZERO
+		var zmax := -INF
+		for k in cells:
+			sum += Vector2(k.x, k.y)
+			zmax = maxf(zmax, open[k])
+		var avg: Vector2 = sum / cells.size()
+		var center := Vector3(b.position.x + (avg.x + 0.5) * cell.x, b.position.y + (avg.y + 0.5) * cell.y, zmax + 0.02)
+		var radius := sqrt(cells.size() * cell.x * cell.y / PI) * 0.85
+		result.append({"pos": center, "radius": radius})
+	return result
+
+
 ## Motor: izhod šobe je v izhodišču, strojna oprema gre "v ladjo" (+Y lokalno),
 ## plamen pa v smeri dir (-Y lokalno).
-func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_pod: bool) -> Node3D:
+func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_pod: bool, with_bell: bool = true) -> Node3D:
 	var eng := Node3D.new()
 	_ship.add_child(eng)
 	eng.position = pos
@@ -509,12 +631,15 @@ func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_p
 		band.bottom_radius = r * 1.32
 		band.height = r * 0.12
 		_mesh(eng, band, Vector3(0, bell_len + r * 0.3, 0), _emissive(UiKit.ACCENT, 1.5))
-	var bell := CylinderMesh.new()
-	bell.top_radius = r * 0.72
-	bell.bottom_radius = r
-	bell.height = bell_len
-	bell.cap_bottom = false
-	_mesh(eng, bell, Vector3(0, bell_len / 2.0, 0), metal)
+	if with_bell:
+		var bell := CylinderMesh.new()
+		bell.top_radius = r * 0.72
+		bell.bottom_radius = r
+		bell.height = bell_len
+		bell.cap_bottom = false
+		_mesh(eng, bell, Vector3(0, bell_len / 2.0, 0), metal)
+	else:
+		bell_len = r * 0.12  # žareče dno odprtine tik za izhodom
 
 	# Žareč notranji obroč šobe
 	var hot := _emissive(Color(1.0, 0.5, 0.2), 0.0)
@@ -533,8 +658,8 @@ func _make_engine(pos: Vector3, dir: Vector3, r: float, flame_len: float, with_p
 	for layer in 2:
 		var core := layer == 1
 		var cone := CylinderMesh.new()
-		cone.top_radius = r * (0.55 if core else 0.92)
-		cone.bottom_radius = r * (0.06 if core else 0.22)
+		cone.top_radius = r * (0.6 if core else 0.95)
+		cone.bottom_radius = r * (0.1 if core else 0.4)
 		cone.height = flame_len * (0.35 if core else 1.0)
 		cone.cap_top = false
 		cone.cap_bottom = false
@@ -651,10 +776,25 @@ func _set_jets(jets: Array[Node3D], power: float, time: float) -> void:
 		for mat: ShaderMaterial in eng.get_meta("materials"):
 			tw.tween_method(_set_intensity.bind(mat), from * 2.0, power * 2.0, time)
 		tw.tween_method(_set_intensity.bind(eng.get_meta("glow")), from * 1.6, power * 1.6, time)
-		tw.tween_property(eng.get_meta("flame"), "scale", Vector3(1.0, maxf(0.01, 0.3 + power * 0.9), 1.0), time)
+		tw.tween_property(eng.get_meta("flame"), "scale", Vector3(1.0, maxf(0.01, 0.3 + power * 0.7), 1.0), time)
 		tw.tween_property(eng.get_meta("hot"), "emission_energy_multiplier", power * 5.0, time)
 		tw.tween_property(eng.get_meta("light"), "light_energy", power * 5.0, time)
 		eng.set_meta("power", power)
+
+
+## Dodatni »afterburner« nad polnim potiskom (boost 0..1): daljši, svetlejši,
+## rahlo utripajoč plamen. Kliče se vsak okvir med odhodom.
+func _boost_jets(jets: Array[Node3D], boost: float) -> void:
+	var i := 0
+	for eng in jets:
+		var flick := 1.0 + 0.07 * sin(_time * 53.0 + i * 1.7) + 0.04 * sin(_time * 91.0 + i)
+		var flame := eng.get_meta("flame") as Node3D
+		flame.scale = Vector3(1.0 + 0.2 * boost, (1.0 + 1.1 * boost) * flick, 1.0 + 0.2 * boost)
+		for mat: ShaderMaterial in eng.get_meta("materials"):
+			mat.set_shader_parameter("intensity", (2.0 + 1.4 * boost) * flick)
+		(eng.get_meta("glow") as ShaderMaterial).set_shader_parameter("intensity", (1.6 + 1.8 * boost) * flick)
+		(eng.get_meta("light") as OmniLight3D).light_energy = (5.0 + 5.0 * boost) * flick
+		i += 1
 
 
 func _set_intensity(value: float, mat: ShaderMaterial) -> void:
@@ -913,6 +1053,43 @@ func _pick_exterior_camera() -> Vector3:
 	return fallback
 
 
+# ---------- vkrcanje pri vratih (E) ----------
+
+var _near_gate := false
+var _gate_prompt: Label3D
+
+
+func _build_gate_interaction() -> void:
+	var area := Area3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(_open_w + 3.0, 4.0, 4.5)
+	shape.shape = box
+	shape.position = Vector3(0, 2.0, 2.4)
+	area.add_child(shape)
+	_gate_node.add_child(area)
+	area.body_entered.connect(func(body: Node3D):
+		if body.has_method("set_frozen"):
+			_near_gate = true
+			_gate_prompt.visible = not _departing
+	)
+	area.body_exited.connect(func(body: Node3D):
+		if body.has_method("set_frozen"):
+			_near_gate = false
+			_gate_prompt.visible = false
+	)
+	_gate_prompt = Label3D.new()
+	_gate_prompt.text = "PRITISNI E – VKRCANJE"
+	_gate_prompt.font_size = 56
+	_gate_prompt.pixel_size = 0.006
+	_gate_prompt.modulate = UiKit.WARM
+	_gate_prompt.outline_size = 12
+	_gate_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_gate_prompt.position = Vector3(0, _open_h + 2.0, 0.6)
+	_gate_prompt.visible = false
+	_gate_node.add_child(_gate_prompt)
+
+
 # ---------- ogled table (E) ----------
 
 var _board_holder: Node3D
@@ -1049,10 +1226,10 @@ func _build_traffic() -> void:
 
 
 func _retitle_terminal() -> void:
+	# Terminal je le okras – brez napisa, ker nima funkcije
 	var sign := station.get_node_or_null("Terminal/Sign") as Label3D
 	if sign != null:
-		sign.text = "INFORMACIJE O ODHODIH"
-		sign.font_size = 56
+		sign.visible = false
 
 
 # ======================================================================
@@ -1072,86 +1249,106 @@ func board_and_depart(planet_id: String) -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 50.0
 	station.add_child(_cam)
-	_cam.global_transform = get_viewport().get_camera_3d().global_transform
 	_cam.make_current()
-	_cam_mode = "follow"
 
-	# 1) Matko gre po gladki poti do vrat (mimo terminala), počaka, da se
-	#    vrata odprejo, nato skozi most v ladjo.
 	var bridge_end := EDGE_Z - BRIDGE_LEN
 	var gate_pos := Vector3(GATE_X, 0.0, EDGE_Z)
-	var walk: float = float(player.get("speed")) * 0.75
+	var k := _matko_h / 3.0
+	# Hitrost hoje = hitrost, za katero je narejena animacija (brez "počasnega posnetka")
+	var walk: float = float(player.get("speed")) * 0.85
+
+	# KADER 1: mirna kamera ob vratih, Matka spremlja samo z obračanjem
+	_cut_to(gate_pos + Vector3(5.5, 3.0, 6.5) * k, player.global_position + Vector3(0, 1.5 * k, 0))
+	_cam_mode = "watch"
+	await _wait(0.25)
 	var start := player.global_position
 	var approach := Vector3(lerpf(start.x, GATE_X, 0.65), 0.0, maxf(start.z, EDGE_Z + 3.4))
 	await _walk_path(player, [approach, Vector3(GATE_X, 0.0, EDGE_Z + 1.5)], walk)
 	if not _skip:
-		_turn_model(player, PI, 0.35)  # pogled proti vratom
 		_set_doors(_gate_doors, true, gate_pos + Vector3(0, 2, 0))
-		await _wait(0.75)
+		await _wait(0.6)
+
+	# KADER 2 (rez, ko gre skozi vrata): od strani skozi steklo mostu
 	if not _skip:
 		_set_doors(_hatch_doors, true, Vector3(GATE_X, 2.0, bridge_end))
 		var close_gate := func(): _set_doors(_gate_doors, false, gate_pos + Vector3(0, 2, 0))
+		var cut_side := func():
+			_cut_to(Vector3(GATE_X + 6.5 * k, 2.4 * k, EDGE_Z - BRIDGE_LEN * 0.35),
+				player.global_position + Vector3(0, 1.5 * k, 0))
 		await _walk_path(player, [
 			Vector3(GATE_X, 0.0, EDGE_Z - 1.0),
 			Vector3(GATE_X, 0.0, bridge_end + 1.5),
 			Vector3(GATE_X, 0.0, bridge_end - 0.9),
-		], walk, [[EDGE_Z - 1.8, close_gate]])
+		], walk, [[EDGE_Z - 0.6, cut_side], [EDGE_Z - 1.8, close_gate]])
 	var model := player.get_node_or_null("Matko") as Node3D
 	if model != null:
 		model.visible = false
 	if not _skip:
-		await _wait(0.3)
+		await _wait(0.25)
 		_set_doors(_hatch_doors, false, Vector3(GATE_X, 2.0, bridge_end))
-		await _wait(0.8)
+		await _wait(0.7)
 	if _ship_interior != null:
 		_ship_interior.visible = false
-	if not _skip:
-		await _wait(0.2)
 
-	# 2) Zunanji posnetek: most se odklopi, potisniki za vzlet se prižgejo
+	# KADER 3: zunanji posnetek – most se odklopi, potisniki se prižgejo
 	if not _skip:
 		_cam_mode = "fixed"
 		_cam_fixed_pos = _pick_exterior_camera()
 		_cam.global_position = _cam_fixed_pos
 		_cam.fov = 55.0
-		create_tween().tween_property(_bridge, "position:z", EDGE_Z + 2.5, 2.0).set_trans(Tween.TRANS_SINE)
+		create_tween().tween_property(_bridge, "position:z", EDGE_Z + 2.5, 1.6).set_trans(Tween.TRANS_SINE)
 		_play_sound(ENGINE_SOUND, _ship_box.get_center(), -8.0)
-		await _wait(0.9)
-		_set_jets(_lift_jets, 0.4, 0.8)
-		_cam_shake = 0.025
-		await _wait(1.1)
+		await _wait(0.6)
+		_set_jets(_lift_jets, 0.45, 0.5)
+		_cam_shake = 0.02
+		await _wait(0.8)
 
-	# 3) Navpični vzlet na spodnjih potisnikih
+	# Navpični vzlet: odločen dvig, nato lebdenje, glavna motorja se ogrejeta
 	if not _skip:
 		_play_sound(THRUST_SOUND, _ship_box.get_center(), -2.0)
-		_set_jets(_lift_jets, 0.85, 0.5)
+		_set_jets(_lift_jets, 0.9, 0.3)
 		if _smoke != null:
 			_smoke.emitting = true
 		_cam_shake = 0.06
 		var lift := create_tween()
-		lift.tween_property(_ship, "position:y", _ship.position.y + 6.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		lift.tween_property(_ship, "position:y", _ship.position.y + 5.0, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		var wobble := create_tween()
-		wobble.tween_property(_ship, "rotation:z", 0.035, 1.3).set_trans(Tween.TRANS_SINE)
-		wobble.tween_property(_ship, "rotation:z", -0.015, 1.3).set_trans(Tween.TRANS_SINE)
-		await _wait(2.0)
+		wobble.tween_property(_ship, "rotation:z", 0.03, 0.75).set_trans(Tween.TRANS_SINE)
+		wobble.tween_property(_ship, "rotation:z", -0.01, 0.75).set_trans(Tween.TRANS_SINE)
+		await _wait(1.0)
 		if _smoke != null:
 			_smoke.emitting = false
-		_set_jets(_main_jets, 0.3, 0.6)  # glavna motorja se ogrejeta
-		await _wait(0.6)
+		# Glavna motorja se vžgeta, medtem ko ladja še lebdi – plamen je dobro viden
+		_set_jets(_main_jets, 0.5, 0.35)
+		await _wait(0.45)
+		_set_jets(_main_jets, 1.0, 0.3)
+		_cam_shake = 0.09
+		await _wait(0.45)
 
-	# 4) Glavna motorja na polno, spodnji potisniki ugasnejo – odhod v vesolje
+	# Odhod: polni potisk – pospešek hitro naraste (fizikalno integrirano),
+	# plamen se ob tem podaljša in razžari (»afterburner«)
 	if not _skip:
-		_set_jets(_main_jets, 1.0, 0.35)
-		_set_jets(_lift_jets, 0.0, 0.8)
+		_set_jets(_lift_jets, 0.0, 0.5)
+		_play_sound(THRUST_SOUND, _ship_box.get_center(), 0.0)
 		_cam_mode = "track"
-		_cam_shake = 0.04
-		var go := create_tween().set_parallel(true)
-		go.tween_property(_ship, "position:z", _ship.position.z - 240.0, 3.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-		go.tween_property(_ship, "position:y", _ship.position.y + 14.0, 3.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		go.tween_property(_ship, "rotation:x", 0.08, 1.0)
-		go.tween_property(_ship, "rotation:z", 0.0, 0.8)
-		go.tween_property(_cam, "fov", 32.0, 3.0)
-		await _wait(2.1)
+		_cam_shake = 0.14
+		var fov_kick := create_tween()
+		fov_kick.tween_property(_cam, "fov", 62.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		fov_kick.tween_property(_cam, "fov", 32.0, 2.0).set_trans(Tween.TRANS_SINE)
+		create_tween().tween_property(_ship, "rotation", Vector3(0.06, 0.0, 0.0), 0.6)
+		var vel := Vector3.ZERO
+		var t := 0.0
+		while t < 2.6 and not _skip:
+			var dt := get_process_delta_time()
+			t += dt
+			# pospešek: 8 → 160 m/s² v 1,2 s (prvo sekundo je ladja še blizu, nato izstreli)
+			var ramp := clampf(t / 1.2, 0.0, 1.0)
+			var accel := 8.0 + 152.0 * ramp * ramp
+			vel += Vector3(0.0, 0.08, -1.0).normalized() * accel * dt
+			_ship.position += vel * dt
+			_boost_jets(_main_jets, clampf(t / 0.7, 0.0, 1.0))
+			_cam_shake = lerpf(0.14, 0.02, clampf(t / 1.6, 0.0, 1.0))
+			await get_tree().process_frame
 
 	_cam_shake = 0.0
 	GameState.go_to_planet(planet_id)
@@ -1274,6 +1471,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_view_board(false)
 			get_viewport().set_input_as_handled()
 		return
+	if key == KEY_E and _near_gate and not _departing and not _viewing_board:
+		var p := station.get_node_or_null("Player")
+		if p != null and p.is_physics_processing():
+			var next := GameState.next_planet()
+			if next != "":
+				_gate_prompt.visible = false
+				get_viewport().set_input_as_handled()
+				board_and_depart(next)
+				return
 	if key == KEY_E and _near_board and not _departing:
 		var player := station.get_node_or_null("Player")
 		if player != null and player.is_physics_processing():
@@ -1288,27 +1494,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+var _look_cur := Vector3.ZERO
+
+
+## Rez na nov kader (brez drsenja kamere).
+func _cut_to(pos: Vector3, look: Vector3) -> void:
+	_cam_fixed_pos = pos
+	_look_cur = look
+	_cam.global_position = pos
+	_cam.look_at(look, Vector3.UP)
+
+
 func _update_camera(delta: float) -> void:
 	if _cam == null or not is_instance_valid(_cam):
 		return
 	var player := station.get_node_or_null("Player") as Node3D
 	match _cam_mode:
-		"follow":
+		"watch":
+			# Kamera stoji, Matka spremlja le z mehkim obračanjem
 			if player != null:
-				var k := _matko_h / 3.0
-				var target := player.global_position + Vector3(4.2, 3.8, 7.5) * k
-				_cam.global_position = _cam.global_position.lerp(target, 1.0 - exp(-3.0 * delta))
-				_cam.look_at(player.global_position + Vector3(0, 1.4, -1.0), Vector3.UP)
+				var target := player.global_position + Vector3(0, 1.5 * _matko_h / 3.0, 0)
+				_look_cur = _look_cur.lerp(target, 1.0 - exp(-5.0 * delta))
+				_cam.global_position = _cam_fixed_pos
+				_cam.look_at(_look_cur, Vector3.UP)
 		"fixed":
 			_cam.global_position = _cam_fixed_pos
 			if _ship != null:
-				_cam.look_at(_ship_box.get_center() + Vector3(0, 1.0, 0) + (_ship.position - _ship_rest()) * 0.6, Vector3.UP)
+				_look_cur = _ship_box.get_center() + Vector3(0, 1.0, 0) + (_ship.position - _ship_rest()) * 0.6
+				_cam.look_at(_look_cur, Vector3.UP)
 		"track":
 			if _ship != null:
-				_cam.look_at(_ship.global_position + (_ship_box.get_center() - _ship_rest()), Vector3.UP)
+				var target := _ship.global_position + (_ship_box.get_center() - _ship_rest())
+				_look_cur = _look_cur.lerp(target, 1.0 - exp(-12.0 * delta)) if _look_cur != Vector3.ZERO else target
+				_cam.look_at(_look_cur, Vector3.UP)
+	# Gladko tresenje (vsota sinusov namesto naključnega šuma)
 	if _cam_shake > 0.0:
-		_cam.h_offset = randf_range(-_cam_shake, _cam_shake)
-		_cam.v_offset = randf_range(-_cam_shake, _cam_shake)
+		_cam.h_offset = (sin(_time * 37.0) + sin(_time * 23.3) * 0.6) * 0.6 * _cam_shake
+		_cam.v_offset = (sin(_time * 31.0 + 1.3) + sin(_time * 19.7) * 0.6) * 0.6 * _cam_shake
 	else:
 		_cam.h_offset = 0.0
 		_cam.v_offset = 0.0

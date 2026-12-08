@@ -63,6 +63,11 @@ func _ready() -> void:
 	puzzle.puzzle_completed.connect(_on_puzzle_completed)
 	route_map.travel_requested.connect(_on_travel_requested)
 	start_arrow_bounce()
+	# Uganka z uro je odstranjena (predolga in za osnovno šolo). Terminal ostane
+	# kot okras, vkrcaš se pri vratih A1 (StationDirector).
+	solved = true
+	guide.visible = false
+	set_hint_visible(false)
 	# Kosmodrom: vrata, vkrcevalni most, ladja ob vratih, tabla odhodov (Scripts/Polish)
 	director = StationDirector.new()
 	add_child(director)
@@ -72,7 +77,10 @@ func _ready() -> void:
 # ---------- uvod ----------
 
 func show_intro() -> void:
-	intro_lines.assign(intro_by_visit[visit])
+	var next := GameState.next_planet()
+	intro_lines.assign([
+		"Matko: Naslednji let: %s. Ladja me že čaka pri vratih %s." % [GameState.planet_name(next), StationDirector.GATE_NAME],
+	])
 	intro_active = true
 	intro_index = 0
 	intro_text.text = intro_lines[0]
