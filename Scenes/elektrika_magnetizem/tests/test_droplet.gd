@@ -25,20 +25,20 @@ func _init() -> void:
 	# prešibko polje → pada, premočno → se dviga
 	assert(simulate(q, m, u * 0.9, d, P.G, 0.01)[0] < 0.0)
 	assert(simulate(q, m, u * 1.1, d, P.G, 0.01)[0] > 0.0)
-	# hitrost iz simulacije (brez teže) med A in B se ujema z v = √(2qΔU/m)
+	# hitrost iz simulacije (s težo) med A in B se ujema z v = √(2(qΔU − mgh)/m)
 	var u2 := 3.0
 	var y_a := -0.2 * d
 	var y_b := 0.2 * d
 	var st := [y_a, 0.0]
 	var v_b := 0.0
 	while true:
-		var nx := P.step(st[0], st[1], q, m, u2, d, 0.0, DT)
+		var nx := P.step(st[0], st[1], q, m, u2, d, P.G, DT)
 		if nx[0] >= y_b: # linearna interpolacija hitrosti ob prehodu točke B
 			v_b = st[1] + (nx[1] - st[1]) * (y_b - st[0]) / (nx[0] - st[0])
 			break
 		st = nx
 	var du := u2 * (y_b - y_a) / d
-	var expected := P.speed(P.work(q, du), m)
+	var expected := P.speed(P.work(q, du) - m * P.G * (y_b - y_a), m)
 	assert(absf(v_b - expected) / expected < 0.01, "v %f != %f" % [v_b, expected])
 	assert(absf(P.work_ev(20.0 * P.E_CHARGE, 1.5) - 30.0) < 1e-9)
 	# zapis števil

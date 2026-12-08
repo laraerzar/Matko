@@ -175,10 +175,11 @@ func _make_confetti(amount: int) -> CPUParticles2D:
 
 # ---------- zaključni zaslon ----------
 
+# meje vključujejo fizikalna planeta: tam šteje vsak napačen odgovor, strel in preverjanje (~30 odgovorov)
 func stars_for_mistakes(mistakes: int) -> int:
-	if mistakes <= 2:
+	if mistakes <= 5:
 		return 3
-	if mistakes <= 6:
+	if mistakes <= 15:
 		return 2
 	return 1
 

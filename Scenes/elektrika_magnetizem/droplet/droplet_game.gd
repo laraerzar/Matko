@@ -1,7 +1,7 @@
 extends Control
 
 # E1 – lebdeča oljna kapljica (matura pomlad 2025, 2. pola, 4.1–4.8)
-# korak 0: število elektronov N; 1: napetost za lebdenje; 2: delo A v J in eV; 3: hitrost v B
+# korak 0: število elektronov N; 1: napetost za lebdenje; 2: delo A v J in eV; 3: hitrost v B (s težo)
 const HUB_SCENE := "res://Scenes/elektrika_magnetizem/elektrika_planet.tscn"
 const P = preload("res://Scenes/elektrika_magnetizem/droplet/droplet_physics.gd")
 const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
@@ -29,7 +29,7 @@ var u := 0.0 # trenutna napetost med ploščama
 var y := 0.0 # lega kapljice od sredine, navzgor pozitivna (m)
 var v := 0.0
 var running := false
-var demo := false # zaključni pospešek od A do B brez teže
+var demo := false # zaključni pospešek od A do B
 var v_b := -1.0 # hitrost v B iz simulacije; −1, dokler je kapljica ne doseže
 var ev_part := false # v koraku 2 sprašujemo še po delu v eV
 var step := 0
@@ -70,8 +70,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if running:
-		var g := 0.0 if demo else P.G
-		var s := P.step(y, v, q, m, u, d, g, delta / SLOW)
+		var s := P.step(y, v, q, m, u, d, P.G, delta / SLOW)
 		if demo and s[0] >= B_POS * d:
 			# hitrost ob prehodu točke B (linearna interpolacija), nato se kapljica ustavi
 			v_b = v + (s[1] - v) * (B_POS * d - y) / (s[0] - y)
@@ -85,6 +84,10 @@ func _physics_process(delta: float) -> void:
 			y = clampf(y, -limit, limit)
 			v = 0.0
 	view.queue_redraw()
+
+# razdalja med točkama A in B (m)
+func _ab() -> float:
+	return (B_POS - A_POS) * d
 
 func _px_per_m() -> float:
 	return GAP_PX / d
@@ -128,9 +131,9 @@ func _enter_step(new_step: int) -> void:
 			hint_text = "A = q·ΔU"
 			answer_panel.ask(P.work(q, du), "J")
 		3:
-			task_label.text = "Kapljica v točki A miruje. Kolikšno hitrost ima v točki B (m = %s kg)?\nTeža in upor zraka sta zanemarljiva." % F.sci(m)
-			hint_text = "Delo električne sile preide v kinetično energijo:  A = ½·m·v²  →  v = √(2A / m)"
-			answer_panel.ask(P.speed(P.work(q, du), m), "m/s")
+			task_label.text = "Kapljica v točki A miruje. Kolikšno hitrost ima v točki B (m = %s kg)? Točka B je %s mm nad točko A.\nUpor zraka je zanemarljiv, teže pa ne zanemari." % [F.sci(m), F.num(_ab() * 1000.0, 2)]
+			hint_text = "Delo električne sile gre v potencialno in kinetično energijo:  A = m·g·h + ½·m·v²  →  v = √(2(A − m·g·h) / m)"
+			answer_panel.ask(P.speed(P.work(q, du) - m * P.G * _ab(), m), "m/s")
 		4:
 			task_label.text = "Senzor naboja je umerjen! Simulacija kaže, kako kapljica pospeši od A do B …"
 			hint_button.visible = false
@@ -202,8 +205,7 @@ func _draw_view() -> void:
 		var fe_len := minf(FORCE_PX * q * u / d / (m * P.G), drop.y - top - DROP_R - 6.0) # ne čez ploščo
 		if fe_len > 1.0:
 			_arrow(drop, drop + Vector2(0, -DROP_R - fe_len), COLOR_FE, "F_e")
-		if not demo:
-			_arrow(drop, drop + Vector2(0, DROP_R + FORCE_PX), COLOR_FG, "F_g")
+		_arrow(drop, drop + Vector2(0, DROP_R + FORCE_PX), COLOR_FG, "F_g")
 	view.draw_circle(drop, DROP_R, Color(0.95, 0.85, 0.4))
 	var info := "Čas upočasnjen %d×" % roundi(SLOW)
 	if step >= 1:

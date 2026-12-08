@@ -23,7 +23,7 @@ func _label_text() -> String:
 		return title + "\nOpravljeno ✔ (E za ponovitev)"
 	if progress.is_unlocked(station):
 		return title + "\nPritisni E za začetek"
-	return title + "\nZaklenjeno: najprej opravi " + progress.titles[station - 1].to_lower()
+	return title + "\nZaklenjeno: najprej opravi postajo " + progress.titles[station - 1]
 
 func _on_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:

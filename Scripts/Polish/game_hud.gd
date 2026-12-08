@@ -142,6 +142,14 @@ func _objective_for(scene: Node) -> String:
 	if path == _scene_of("ulomki"):
 		return "Pomagaj pekarju razrezati pice – pritisni E pri pultu"
 
+	for id in [["krozenje_nihanje", NihanjeGameProgress], ["elektrika_magnetizem", ElektrikaGameProgress]]:
+		if path == _scene_of(id[0]):
+			var progress: Node = id[1]
+			if progress.all_completed():
+				return "Pojdi skozi izhodna vrata"
+			var next: int = progress.completed.find(false)
+			return "Opravi postajo %s – pritisni E ob njej  (%d/3)" % [progress.titles[next], next]
+
 	if path == GameState.STATION_SCENE:
 		if scene.get("solved") == true:
 			return "Pojdi do vrat A1 in se vkrcaj (E)"
