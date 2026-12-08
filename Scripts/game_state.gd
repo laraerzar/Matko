@@ -81,7 +81,7 @@ func finish_planet(id: String, mistakes: int) -> void:
 		current_planet = ""
 		_change_scene(ENDING_SCENE)
 	else:
-		_change_scene(STATION_SCENE, "Vesoljska postaja", "Izberi naslednji cilj")
+		_change_scene(STATION_SCENE, "Vesoljska postaja", "Vkrcanje pri vratih A1")
 
 func _change_scene(path: String, title: String = "", subtitle: String = "") -> void:
 	var target := path

@@ -144,7 +144,7 @@ func _objective_for(scene: Node) -> String:
 
 	if path == GameState.STATION_SCENE:
 		if scene.get("solved") == true:
-			return "Izberi ladjo za naslednji planet"
+			return "Pojdi do vrat A1 in se vkrcaj (E)"
 		return "Na terminalu ugotovi pravi čas odhoda"
 
 	return ""
