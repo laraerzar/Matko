@@ -408,7 +408,7 @@ func _build_ui() -> void:
 	add_child(_hints)
 	_hints.add_child(UiKit.key_hint("WASD", "premikanje"))
 	_hints.add_child(UiKit.key_hint("Presledek", "skok"))
-	_hints.add_child(UiKit.key_hint("Desni klik", "kamera"))
+	_hints.add_child(UiKit.key_hint("Miška" if Settings.camera_mode == "always" else "Desni klik", "kamera"))
 	_hints.add_child(UiKit.key_hint("E", "interakcija"))
 	_hints.add_child(UiKit.key_hint("Esc", "pavza"))
 

@@ -11,6 +11,7 @@ var _volume_value: Label
 var _sensitivity: HSlider
 var _sensitivity_value: Label
 var _invert: CheckButton
+var _camera_mode: OptionButton
 var _fullscreen: CheckButton
 var back_button: Button
 
@@ -58,6 +59,12 @@ func _ready() -> void:
 	)
 	_add_row(grid, "Občutljivost miške", _sensitivity, _sensitivity_value)
 
+	_camera_mode = OptionButton.new()
+	_camera_mode.add_item("Vedno sledi miški", 0)
+	_camera_mode.add_item("Z desnim klikom", 1)
+	_camera_mode.item_selected.connect(func(i: int): Settings.set_camera_mode("always" if i == 0 else "rmb"))
+	_add_row(grid, "Kamera", _camera_mode, Control.new())
+
 	_invert = CheckButton.new()
 	_invert.toggled.connect(func(on: bool): Settings.set_invert_y(on))
 	_add_row(grid, "Obrni navpično os kamere", _invert, Control.new())
@@ -85,6 +92,7 @@ func refresh() -> void:
 	_sensitivity.set_value_no_signal(Settings.mouse_sensitivity)
 	_sensitivity_value.text = "%.1fx" % Settings.mouse_sensitivity
 	_invert.set_pressed_no_signal(Settings.invert_y)
+	_camera_mode.select(0 if Settings.camera_mode == "always" else 1)
 	_fullscreen.set_pressed_no_signal(Settings.is_fullscreen())
 
 

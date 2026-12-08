@@ -9,6 +9,8 @@ const PATH := "user://settings.cfg"
 var master_volume := 1.0
 var mouse_sensitivity := 1.0
 var invert_y := false
+## "always" = kamera vedno sledi miški (kazalec skrit), "rmb" = samo z desnim klikom
+var camera_mode := "always"
 var fullscreen := false
 
 # Ni shranjeno – samo za to sejo.
@@ -22,6 +24,7 @@ func _ready() -> void:
 		master_volume = float(cfg.get_value("audio", "master_volume", master_volume))
 		mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 		invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
+		camera_mode = str(cfg.get_value("controls", "camera_mode", camera_mode))
 		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	if fullscreen:
 		_apply_display.call_deferred()
@@ -34,6 +37,11 @@ func set_master_volume(value: float) -> void:
 
 func set_mouse_sensitivity(value: float) -> void:
 	mouse_sensitivity = clampf(value, 0.2, 3.0)
+	_save_and_notify()
+
+
+func set_camera_mode(value: String) -> void:
+	camera_mode = value
 	_save_and_notify()
 
 
@@ -66,6 +74,7 @@ func _save_and_notify() -> void:
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
+	cfg.set_value("controls", "camera_mode", camera_mode)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.save(PATH)
 	changed.emit()

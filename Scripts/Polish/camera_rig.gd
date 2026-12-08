@@ -1,6 +1,6 @@
 extends Node3D
 ## Kamera, ki kroži okoli igralca (third-person).
-##   desni klik + miška  -> vrtenje
+##   miška               -> vrtenje (kazalec skrit; v nastavitvah: ali samo z desnim klikom)
 ##   kolesce miške       -> približaj / oddalji
 ##   desna palica (gamepad) -> vrtenje
 ## Ob zagonu prevzame kot, razdaljo in FOV od obstoječe kamere v sceni,
@@ -30,6 +30,7 @@ var _target_distance := 10.0
 
 var _cam_len := 10.0
 var _orbiting := false
+var _captured := false  # kazalec smo skrili mi (način "vedno")
 var _since_manual := 10.0
 var _active := false
 var _unfrozen_time := 0.0
@@ -156,6 +157,8 @@ func _process(delta: float) -> void:
 	if not _active or not is_instance_valid(player):
 		return
 
+	_update_capture()
+
 	var frozen := _is_frozen()
 	if frozen:
 		_unfrozen_time = 0.0
@@ -213,25 +216,55 @@ func _physics_process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not _active or not camera.current:
 		return
+	var always := Settings.camera_mode == "always"
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			_set_orbiting(mb.pressed and not _is_frozen())
+			if not always:
+				_set_orbiting(mb.pressed and not _is_frozen())
 		elif mb.pressed and not _is_frozen():
 			if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 				_target_distance = clampf(_target_distance * 0.9, min_distance, max_distance)
 			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				_target_distance = clampf(_target_distance * 1.1, min_distance, max_distance)
-	elif event is InputEventMouseMotion and _orbiting:
-		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-			_set_orbiting(false)
-			return
+	elif event is InputEventMouseMotion:
+		if always:
+			if not (_captured and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
+				return
+		else:
+			if not _orbiting:
+				return
+			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				_set_orbiting(false)
+				return
 		var motion := (event as InputEventMouseMotion).relative
 		var sens := base_sensitivity * Settings.mouse_sensitivity
 		var invert := -1.0 if Settings.invert_y else 1.0
 		_target_yaw -= motion.x * sens
 		_target_pitch = clampf(_target_pitch - motion.y * sens * invert, min_pitch, max_pitch)
 		_since_manual = 0.0
+
+
+## Način "vedno": med hojo je kazalec skrit in kamera sledi miški.
+## Ko se odpre karkoli z vmesnikom (dialog, uganka, tabla, izbira leta,
+## pavza, mini igra), je Matko zamrznjen – takrat kazalec spet pokažemo.
+func _update_capture() -> void:
+	var want := Settings.camera_mode == "always" and _active and camera.current \
+		and not _is_frozen() and not get_tree().paused and DisplayServer.window_is_focused()
+	if want:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_captured = true
+	elif _captured:
+		_captured = false
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _exit_tree() -> void:
+	# Ob menjavi scene (npr. v mini igro) mora biti kazalec spet viden
+	if _captured or _orbiting:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _set_orbiting(on: bool) -> void:
@@ -272,7 +305,7 @@ func _show_hint() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	panel.add_child(row)
-	row.add_child(UiKit.key_hint("Desni klik + miška", "vrtenje kamere"))
+	row.add_child(UiKit.key_hint("Miška" if Settings.camera_mode == "always" else "Desni klik + miška", "vrtenje kamere"))
 	row.add_child(UiKit.key_hint("Kolesce", "približaj"))
 	row.add_child(UiKit.key_hint("Presledek", "skok"))
 
