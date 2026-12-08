@@ -58,6 +58,27 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vhfka"]
+bg_color = Color(0.1776, 0.20048, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d0wlc"]
+bg_color = Color(0.52, 0.13, 0.13, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1auii"]
+bg_color = Color(0.1776, 0.20048, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calculate"]
 bg_color = Color(0.23, 0.39, 0.68, 1)
 corner_radius_top_left = 8
@@ -127,24 +148,28 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Sinus kota v stopinjah"
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "√"
 
 [node name="SinButton" type="Button" parent="ScientificKeys" unique_id=741792890]
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Sinus kota v stopinjah"
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "sin"
 
 [node name="ArcsinButton" type="Button" parent="ScientificKeys" unique_id=1508045486]
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Arkus sinus vrne kot v stopinjah"
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "arcsin"
 
 [node name="CommaButton" type="Button" parent="ScientificKeys" unique_id=416480945]
 custom_minimum_size = Vector2(62, 0)
 layout_mode = 2
 tooltip_text = "Arkus sinus vrne kot v stopinjah"
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = ","
 
 [node name="AngleMode" type="Label" parent="ScientificKeys" unique_id=1549549051]
@@ -156,6 +181,7 @@ text = "DEG"
 horizontal_alignment = 1
 
 [node name="Keys" type="HBoxContainer" parent="." unique_id=1060899589]
+custom_minimum_size = Vector2(0, 254)
 layout_mode = 2
 theme_override_constants/separation = 10
 
@@ -166,132 +192,142 @@ theme_override_constants/separation = 6
 
 [node name="ParenKeys" type="HBoxContainer" parent="Keys/VBoxContainer" unique_id=665997508]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 
 [node name="OpenButton" type="Button" parent="Keys/VBoxContainer/ParenKeys" unique_id=1050526603]
-custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "("
 
 [node name="CloseButton" type="Button" parent="Keys/VBoxContainer/ParenKeys" unique_id=877390235]
-custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = ")"
 
 [node name="Keypad" type="GridContainer" parent="Keys/VBoxContainer" unique_id=2098437048]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 columns = 3
 
 [node name="Digit7" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=932201803]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "7"
 
 [node name="Digit8" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=210131666]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "8"
 
 [node name="Digit9" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=1791178877]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "9"
 
 [node name="Digit4" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=312012869]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "4"
 
 [node name="Digit5" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=1123152793]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "5"
 
 [node name="Digit6" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=1206525834]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "6"
 
 [node name="Digit1" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=917271768]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "1"
 
 [node name="Digit2" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=1707472664]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "2"
 
 [node name="Digit3" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=2068607412]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "3"
 
 [node name="ClearButton" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=160970879]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_d0wlc")
 text = "C"
 
 [node name="Digit0" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=1454207035]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "0"
 
 [node name="DecimalButton" type="Button" parent="Keys/VBoxContainer/Keypad" unique_id=628171296]
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_1auii")
 text = "."
 
 [node name="Operators" type="VBoxContainer" parent="Keys" unique_id=401566110]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(62, 0)
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="ExponentButton" type="Button" parent="Keys/Operators" unique_id=208805242]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "xʸ"
 
 [node name="AddButton" type="Button" parent="Keys/Operators" unique_id=873469156]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "+"
 
 [node name="MultiplyButton" type="Button" parent="Keys/Operators" unique_id=1014887717]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "×"
 
 [node name="SubtractButton" type="Button" parent="Keys/Operators" unique_id=1241894150]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_vhfka")
 text = "−"
 
 [node name="DivideButton" type="Button" parent="Keys/Operators" unique_id=2033986221]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_1auii")
 text = "÷"
 
 [node name="CalculateButton" type="Button" parent="." unique_id=2053887091]
