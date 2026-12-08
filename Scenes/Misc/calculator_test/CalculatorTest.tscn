@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cfuoaotv58nqh"]
+
+[ext_resource type="Script" uid="uid://11l8j8upp0dr" path="res://Scenes/Misc/calculator_test/calculator_test.gd" id="1_p3dtv"]
+[ext_resource type="PackedScene" uid="uid://n0fgo8k7omwh" path="res://Scenes/Misc/calculator/Calculator.tscn" id="2_lowgk"]
+
+[node name="CalculatorTest" type="VBoxContainer" unique_id=865191011]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+script = ExtResource("1_p3dtv")
+
+[node name="Calculator" parent="." unique_id=6252094 instance=ExtResource("2_lowgk")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="ReceivedResult" type="Label" parent="." unique_id=1873540630]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Waiting for a result"
+horizontal_alignment = 1
