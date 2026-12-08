@@ -15,6 +15,8 @@ var fullscreen := false
 
 # Ni shranjeno – samo za to sejo.
 var camera_hint_shown := false
+## Navodila za tipke (WASD ...) v dialogih pokažemo samo enkrat
+var controls_hint_seen := false
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 		mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 		invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
 		camera_mode = str(cfg.get_value("controls", "camera_mode", camera_mode))
+		controls_hint_seen = bool(cfg.get_value("controls", "controls_hint_seen", controls_hint_seen))
 		fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	if fullscreen:
 		_apply_display.call_deferred()
@@ -38,6 +41,12 @@ func set_master_volume(value: float) -> void:
 func set_mouse_sensitivity(value: float) -> void:
 	mouse_sensitivity = clampf(value, 0.2, 3.0)
 	_save_and_notify()
+
+
+func mark_controls_hint_seen() -> void:
+	if not controls_hint_seen:
+		controls_hint_seen = true
+		_save_and_notify()
 
 
 func set_camera_mode(value: String) -> void:
@@ -75,6 +84,7 @@ func _save_and_notify() -> void:
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.set_value("controls", "camera_mode", camera_mode)
+	cfg.set_value("controls", "controls_hint_seen", controls_hint_seen)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.save(PATH)
 	changed.emit()
