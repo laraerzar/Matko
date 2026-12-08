@@ -113,7 +113,7 @@ custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.57, 0.83, 1, 1)
 theme_override_font_sizes/font_size = 27
-text = "—"
+text = "/"
 horizontal_alignment = 2
 autowrap_mode = 3
 
@@ -270,7 +270,7 @@ text = "/"
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_calculate")
-text = "Calculate"
+text = "Izračunaj"
 
 [node name="Feedback" type="Label" parent="." unique_id=2104023053]
 custom_minimum_size = Vector2(0, 28)

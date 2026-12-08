@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://wbdcpbpaei7s"]
+
+[ext_resource type="Script" uid="uid://b60v1rvmfj5uy" path="res://Scenes/Misc/lens_game/lens_layout.gd" id="1_s7u64"]
+[ext_resource type="Script" uid="uid://phafixl3quam" path="res://Scenes/Misc/lens_game/simulation_view.gd" id="2_p6isx"]
+[ext_resource type="PackedScene" uid="uid://n0fgo8k7omwh" path="res://Scenes/Misc/calculator/Calculator.tscn" id="3_oer36"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_simulation"]
+bg_color = Color(0.065, 0.095, 0.16, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.3, 0.45, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="LensGame" type="Control" unique_id=1425207028]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_s7u64")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1621146048]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer" unique_id=7304288]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="HBoxContainer" type="GridContainer" parent="ScrollContainer/MarginContainer" unique_id=1004171003]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+columns = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/HBoxContainer" unique_id=932891191]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="PromptLabel" type="Label" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1334360093]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=92258508]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SliderLabel" type="Label" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1491069343]
+layout_mode = 2
+text = "Oddaljenost zaslona"
+
+[node name="DistanceSlider" type="HSlider" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1457716835]
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 15.0
+max_value = 42.0
+value = 33.0
+
+[node name="SliderValue" type="Label" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=2046287685]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+text = "33 cm"
+horizontal_alignment = 2
+
+[node name="SimulationView" type="Panel" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1605596048]
+custom_minimum_size = Vector2(460, 300)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_simulation")
+script = ExtResource("2_p6isx")
+
+[node name="CheckButton" type="Button" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1555874276]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Preveri postavitev"
+
+[node name="FeedbackLabel" type="Label" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1718932124]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Calculator" parent="ScrollContainer/MarginContainer/HBoxContainer" unique_id=1723894221 instance=ExtResource("3_oer36")]
+layout_mode = 2
+
+[connection signal="value_changed" from="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/HBoxContainer/DistanceSlider" to="." method="_on_distance_slider_value_changed"]
+[connection signal="pressed" from="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/CheckButton" to="." method="_on_check_button_pressed"]
+[connection signal="result_calculated" from="ScrollContainer/MarginContainer/HBoxContainer/Calculator" to="." method="_on_calculator_result_calculated"]

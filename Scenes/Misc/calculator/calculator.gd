@@ -79,7 +79,8 @@ func _eval() -> void:
 		return
 	
 	$Feedback.text = ""
-	%Result.text = str(ans)
+	var ansf = float(ans)
+	%Result.text = "%.3f" % ans
 	result_calculated.emit(float(ans))
 	
 	
