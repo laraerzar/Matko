@@ -40,6 +40,13 @@ func _draw_screen(center: Vector2, h: float, w: float) -> void:
 		Color("#777777"),
 		w
 	)
+	
+func _ray_end(start: Vector2, direction: Vector2) -> Vector2:
+	var scale := minf(
+		(size.x - start.x) / direction.x,
+		(size.y - start.y) / direction.y
+	)
+	return start + direction * scale
 
 func _draw_arrow(start: Vector2, end: Vector2, head_len: float, color: Color, w: float) -> void:
 	draw_line(start, end, color, w)
@@ -69,8 +76,8 @@ func _draw() -> void:
 	
 	# draw object
 	_draw_arrow(
-		middle - Vector2(do * CM_TO_PIXELS, 0),
-		middle - Vector2(do * CM_TO_PIXELS, OBJ_HEIGHT),
+		middle - Vector2(do_pixels, 0),
+		middle - Vector2(do_pixels, OBJ_HEIGHT),
 		10,
 		Color("#000000"),
 		3
@@ -91,7 +98,7 @@ func _draw() -> void:
 	var lens_top_to_f := Vector2(f_pixels, OBJ_HEIGHT)
 	draw_dashed_line(
 		lens_top,
-		lens_top + 10 * lens_top_to_f,
+		_ray_end(lens_top, lens_top_to_f),
 		Color("#ffff00"),
 		2.0
 	)
@@ -101,7 +108,7 @@ func _draw() -> void:
 	
 	draw_dashed_line(
 		obj_top,
-		obj_top + 10 * obj_top_to_mid,
+		_ray_end(obj_top, obj_top_to_mid),
 		Color("#ffff00"),
 		2.0
 	)

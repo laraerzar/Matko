@@ -1,7 +1,9 @@
 extends Control
 
-const OBJECT_DISTANCE_CM := 15.0
-const FOCAL_LENGTH_CM := 10.0
+signal completed
+
+@onready var OBJECT_DISTANCE_CM := 15.0 + (randf() - 0.5) * 10
+@onready var FOCAL_LENGTH_CM := -10.0 + (randf() - 0.5) * 10
 const ANSWER_TOLERANCE_CM := 0.1
 
 var prediction_cm := NAN
@@ -20,9 +22,9 @@ func _ready() -> void:
 	get_window().size_changed.connect(_update_columns)
 	_update_columns()
 
-	prompt_label.text = ("Pomagaj Matku izostriti sliko puščice na zaslonu. " +
-		"Predmet je od zbiralne leče oddaljen %.0f cm (dₒ), goriščna razdalja leče pa je %.0f cm (f). " +
-		"Izračunaj razdaljo slike dᵢ, nato z drsnikom postavi zaslon na izračunano razdaljo.\n" +
+	prompt_label.text = ("Pomagaj Matku poiskati navidezno sliko puščice. " +
+		"Predmet je od razpršilne leče oddaljen %.2f cm (dₒ), goriščna razdalja pa je %.2f cm (f). " +
+		"Izračunaj lego slike dᵢ in tja premakni oznako. Negativna lega pomeni, da je slika na strani predmeta.\n" +
 		"Enačba tanke leče: 1/f = 1/dₒ + 1/dᵢ.") % [OBJECT_DISTANCE_CM, FOCAL_LENGTH_CM]
 
 	calculator.set_target_symbol("dᵢ")
@@ -35,9 +37,9 @@ func _update_columns() -> void:
 	content.columns = 2 if get_window().size.x >= 1000 else 1
 
 
-func _update_state(screen_distance_cm: float) -> void:
-	view.set_state(OBJECT_DISTANCE_CM, FOCAL_LENGTH_CM, screen_distance_cm)
-	slider_value_label.text = "%.0f cm" % screen_distance_cm
+func _update_state(marker_distance_cm: float) -> void:
+	view.set_state(OBJECT_DISTANCE_CM, FOCAL_LENGTH_CM, marker_distance_cm)
+	slider_value_label.text = "%.1f cm" % marker_distance_cm
 
 
 func _on_distance_slider_value_changed(value: float) -> void:
@@ -47,28 +49,23 @@ func _on_distance_slider_value_changed(value: float) -> void:
 
 func _on_calculator_result_calculated(value: float) -> void:
 	prediction_cm = value
-	feedback_label.text = "Zadnji izračun: %.3f cm. Nastavi zaslon in preveri postavitev." % value
+	feedback_label.text = "Zadnji izračun: %.3f cm. Premakni oznako in preveri postavitev." % value
 
 
 func _on_check_button_pressed() -> void:
 	if is_nan(prediction_cm):
-		feedback_label.text = "Najprej s kalkulatorjem izračunaj razdaljo slike."
+		feedback_label.text = "Najprej s kalkulatorjem izračunaj lego slike."
 		return
 
 	var image_distance_cm := 1.0 / (1.0 / FOCAL_LENGTH_CM - 1.0 / OBJECT_DISTANCE_CM)
 	if absf(prediction_cm - image_distance_cm) > ANSWER_TOLERANCE_CM:
-		feedback_label.text = "Izračun razdalje slike še ni pravilen. Preveri enačbo tanke leče."
+		feedback_label.text = "Izračun še ni pravilen. Preveri enačbo in predznak goriščne razdalje."
 		return
 	if not is_equal_approx(slider.value, image_distance_cm):
-		feedback_label.text = "Izračun je pravilen. Premakni zaslon na izračunano razdaljo."
+		feedback_label.text = "Izračun je pravilen. Premakni oznako na izračunano lego."
 		return
 
-	feedback_label.text = "Odlično! Slika je izostrena."
+	feedback_label.text = "Odlično! Našel si pokončno, pomanjšano navidezno sliko."
 	slider.editable = false
 	check_button.disabled = true
-	return_to_planet()
-
-func return_to_planet() -> void:
-	# TBD
-	print("Igra končana")
-	pass
+	completed.emit()

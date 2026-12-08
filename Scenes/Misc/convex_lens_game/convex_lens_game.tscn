@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://wbdcpbpaei7s"]
 
-[ext_resource type="Script" uid="uid://b60v1rvmfj5uy" path="res://Scenes/Misc/lens_game/lens_layout.gd" id="1_s7u64"]
-[ext_resource type="Script" uid="uid://phafixl3quam" path="res://Scenes/Misc/lens_game/simulation_view.gd" id="2_p6isx"]
+[ext_resource type="Script" uid="uid://b60v1rvmfj5uy" path="res://Scenes/Misc/convex_lens_game/lens_layout.gd" id="1_s7u64"]
+[ext_resource type="Script" uid="uid://phafixl3quam" path="res://Scenes/Misc/convex_lens_game/simulation_view.gd" id="2_p6isx"]
 [ext_resource type="PackedScene" uid="uid://n0fgo8k7omwh" path="res://Scenes/Misc/calculator/Calculator.tscn" id="3_oer36"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_simulation"]
@@ -16,7 +16,7 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="LensGame" type="Control" unique_id=1425207028]
+[node name="ConvexLensGame" type="Control" unique_id=1425207028]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,8 +70,8 @@ text = "Oddaljenost zaslona"
 custom_minimum_size = Vector2(140, 32)
 layout_mode = 2
 size_flags_horizontal = 3
-min_value = 15.0
-max_value = 42.0
+max_value = 50.0
+step = 0.1
 value = 33.0
 
 [node name="SliderValue" type="Label" parent="ScrollContainer/MarginContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=2046287685]
