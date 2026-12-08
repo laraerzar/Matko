@@ -4,7 +4,7 @@ const STATION_SCENE: String = "res://Scenes/space_station/space_station.tscn"
 const PLACEHOLDER_SCENE: String = "res://Scenes/placeholder_planet.tscn"
 const ENDING_SCENE: String = "res://Scenes/ending.tscn"
 
-const PLANET_ORDER: Array[String] = ["stevila", "merske_enote", "ulomki"]
+const PLANET_ORDER: Array[String] = ["stevila", "merske_enote", "ulomki", "krozenje_nihanje", "elektrika_magnetizem"]
 
 # Poti do scen planetov
 const PLANETS: Dictionary = {
@@ -25,6 +25,20 @@ const PLANETS: Dictionary = {
 		"desc": "Pekarna prijatelja",
 		"texture": "res://Assets/Sprites/planets/planet02.png",
 		"scene": "res://Scenes/Bakery/Bakery.tscn",
+	},
+	"krozenje_nihanje": {
+		"name": "Planet kroženja in nihanja",
+		"desc": "Nihala, vzmeti in tiri",
+		"brief": "Za varen vstop v tir mora pilot znati izračunati hitrost kroženja in periodo nihanja.",
+		"texture": "res://Assets/Sprites/planets/planet05.png",
+		"scene": "res://Scenes/krozenje_nihanje/nihanje_planet.tscn",
+	},
+	"elektrika_magnetizem": {
+		"name": "Planet elektrike in magnetizma",
+		"desc": "Naboji, kondenzatorji in nihajni krogi",
+		"brief": "Ladijski sistemi tečejo na elektriko: pilot mora razumeti polja, kondenzatorje in nihajne kroge.",
+		"texture": "res://Assets/Sprites/planets/planet03.png",
+		"scene": "res://Scenes/elektrika_magnetizem/elektrika_planet.tscn",
 	},
 }
 
