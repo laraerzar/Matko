@@ -1,5 +1,9 @@
 extends VBoxContainer
 
+@export var disable: bool:
+	set(value):
+		_set_disabled(value, self)
+
 signal result_calculated(value: float)
 
 class TrigFunctions:
@@ -21,19 +25,28 @@ var expr_text := ""
 var symbol_ids := PackedStringArray()
 var symbol_values: Array = []
 
+func _set_disabled(disabled: bool, node: Node) -> void:
+	for child in node.get_children():
+		if child is Button:
+			child.disabled = disabled
+		_set_disabled(disabled, child)
+
 func _ready() -> void:
 	for button: Button in %Keypad.get_children():
 		if button != %ClearButton:
 			button.pressed.connect(_append.bind(button.text, button.text))
-	
-	for button: Button in %Operators.get_children():
-		var expr_part = button.text
-		button.pressed.connect(_append.bind(button.text, expr_part))
 
+	%Operators/ExponentButton.pressed.connect(_append.bind("pow(", "pow("))
+	%Operators/AddButton.pressed.connect(_append.bind("+", "+"))
+	%Operators/MultiplyButton.pressed.connect(_append.bind("*", "×"))
+	%Operators/SubtractButton.pressed.connect(_append.bind("-", "\u2212"))
+	%Operators/DivideButton.pressed.connect(_append.bind("/", "÷"))
+	$ScientificKeys/SqrtButton.pressed.connect(_append.bind("sqrt(", "sqrt("))
 	$ScientificKeys/SinButton.pressed.connect(_append.bind("sin(", "sin_deg("))
 	$ScientificKeys/ArcsinButton.pressed.connect(_append.bind("arcsin(", "arcsin_deg("))
-	$ScientificKeys/OpenParenButton.pressed.connect(_append.bind("(", "("))
-	$ScientificKeys/CloseParenButton.pressed.connect(_append.bind(")", ")"))
+	$ScientificKeys/CommaButton.pressed.connect(_append.bind(",", ","))
+	%ParenKeys/OpenButton.pressed.connect(_append.bind("(", "("))
+	%ParenKeys/CloseButton.pressed.connect(_append.bind(")", ")"))
 
 	%ClearButton.pressed.connect(_clear)
 	$CalculateButton.pressed.connect(_eval)
@@ -79,7 +92,6 @@ func _eval() -> void:
 		return
 	
 	$Feedback.text = ""
-	%Result.text = str(ans)
+	var ansf = float(ans)
+	%Result.text = "%.3f" % ans
 	result_calculated.emit(float(ans))
-	
-	
