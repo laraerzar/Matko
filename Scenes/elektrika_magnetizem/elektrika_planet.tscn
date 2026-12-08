@@ -472,6 +472,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/Kapljica"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "KAPLJICA"
 
 [node name="Kondenzator" type="CSGCylinder3D" parent="Stations"]
@@ -500,6 +501,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/Kondenzator"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "KONDENZATOR"
 
 [node name="NihajniKrog" type="CSGCylinder3D" parent="Stations"]
@@ -528,6 +530,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/NihajniKrog"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "NIHAJNI KROG"
 
 [node name="GateBlocker" type="StaticBody3D" parent="."]

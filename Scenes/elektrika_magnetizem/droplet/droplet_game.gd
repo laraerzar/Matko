@@ -199,7 +199,7 @@ func _draw_view() -> void:
 	var drop := Vector2(c.x, c.y - y * px)
 	# puščici sil; F_g je stalne dolžine, F_e v razmerju do nje
 	if step >= 1:
-		var fe_len := minf(FORCE_PX * q * u / d / (m * P.G), 150.0) # ne čez ploščo
+		var fe_len := minf(FORCE_PX * q * u / d / (m * P.G), drop.y - top - DROP_R - 6.0) # ne čez ploščo
 		if fe_len > 1.0:
 			_arrow(drop, drop + Vector2(0, -DROP_R - fe_len), COLOR_FE, "F_e")
 		if not demo:

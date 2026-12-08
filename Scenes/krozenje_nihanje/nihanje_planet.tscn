@@ -133,6 +133,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/Nihalo"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "NIHALO"
 
 [node name="Vzmet" type="CSGCylinder3D" parent="Stations"]
@@ -154,6 +155,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/Vzmet"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "VZMET"
 
 [node name="Orbita" type="CSGCylinder3D" parent="Stations"]
@@ -175,6 +177,7 @@ shape = SubResource("StationShape")
 [node name="Label" type="Label3D" parent="Stations/Orbita"]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
 billboard = 1
+no_depth_test = true
 text = "ORBITA"
 
 [node name="GateBlocker" type="StaticBody3D" parent="."]

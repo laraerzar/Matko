@@ -171,7 +171,7 @@ func _on_answered(correct: bool) -> void:
 			if correct:
 				_start_counting("Preverjam: spremljam satelit en dan …")
 			else:
-				status_label.text = "Opazuj: satelit uhaja bazi in signal se izgubi."
+				status_label.text = "Opazuj: satelit počasi zaostaja za bazo ali jo prehiteva, zato se bo signal kmalu izgubil."
 		3:
 			if correct:
 				_finish()

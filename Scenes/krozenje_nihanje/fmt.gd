@@ -5,7 +5,10 @@ const SUPERSCRIPT := {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "
 
 # število z največ `decimals` decimalkami
 static func num(x: float, decimals := 2) -> String:
-	return String.num(x, decimals).replace(".", ",").replace("-", "−") # brez odvečnih ničel, 184 in ne 184,0
+	var s := String.num(x, decimals)
+	if s.ends_with(".0"): # String.num(750.0, 1) da "750.0"; želimo 750
+		s = s.left(-2)
+	return s.replace(".", ",").replace("-", "−")
 
 # znanstveni zapis s `sig` veljavnimi mesti, npr. 6,0·10⁻¹⁷; zmerna števila ostanejo navadna
 static func sci(x: float, sig := 2) -> String:

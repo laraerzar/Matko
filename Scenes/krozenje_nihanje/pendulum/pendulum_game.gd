@@ -120,6 +120,7 @@ func _on_answered(correct: bool) -> void:
 
 func _check_length() -> void:
 	_swing(length_slider.value, deg_to_rad(8.0))
+	_update_hint() # odprt namig naj kaže T pri novi dolžini
 	var target := P.length_for_period(t_target, g_player)
 	if absf(length - target) <= target * 0.02:
 		length_feedback.text = "Pravilno! l = %s m" % F.num(length)
@@ -131,6 +132,9 @@ func _check_length() -> void:
 
 func _toggle_hint() -> void:
 	hint_label.visible = not hint_label.visible
+	_update_hint()
+
+func _update_hint() -> void:
 	hint_label.text = hint_text
 	if step == 1: # v koraku 0 bi ta vrstica izdala g, zato le pri nastavljanju dolžine
 		hint_label.text += "\nČas enega nihaja pri l = %s m: T = %s s" % [F.num(length), F.num(P.period(length, g_player))]
