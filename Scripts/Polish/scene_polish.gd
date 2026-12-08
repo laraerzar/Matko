@@ -21,11 +21,15 @@ const KEY_ELEVATION := 0.8727  # 50°
 
 var _last_scene: Node = null
 var _sky: Sky = null
+# Okolja in luči trenutne scene – ob spremembi kakovosti jih nastavimo znova
+var _envs: Array[Environment] = []
+var _keys: Array[DirectionalLight3D] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().node_added.connect(_on_node_added)
+	Settings.graphics_changed.connect(_apply_quality)
 
 
 # Liki, ki se pojavijo kasneje (npr. NPC-ji, ki jih scena ustvari med igro)
@@ -46,6 +50,8 @@ func _process(_delta: float) -> void:
 
 
 func _apply(scene: Node) -> void:
+	_envs.clear()
+	_keys.clear()
 	for node in scene.find_children("*", "WorldEnvironment", true, false):
 		var we := node as WorldEnvironment
 		if we.environment == null:
@@ -53,11 +59,52 @@ func _apply(scene: Node) -> void:
 		var env := we.environment.duplicate() as Environment
 		_setup_environment(env)
 		we.environment = env
+		_envs.append(env)
 
 	for node in scene.find_children("*", "DirectionalLight3D", true, false):
-		_setup_key_light(node as DirectionalLight3D)
+		var light := node as DirectionalLight3D
+		# Luči samo za like (fill/rim iz camera_rig.gd) pustimo pri miru – brez senc
+		if light.light_cull_mask == CHARACTER_LAYER or light.has_meta("_no_polish"):
+			continue
+		_setup_key_light(light)
+		_keys.append(light)
 
 	_mark_characters(scene)
+	_optimize_lights(scene)
+	_apply_quality()
+
+
+## Deli, ki so odvisni od nastavitve kakovosti (Settings.graphics).
+func _apply_quality() -> void:
+	for env in _envs:
+		if env == null:
+			continue
+		env.ssao_enabled = Settings.graphics != "low"
+		env.ssil_enabled = Settings.graphics == "high"
+		env.glow_enabled = true  # poceni, plamen in lučke brez njega izgledajo plosko
+	for light in _keys:
+		if not is_instance_valid(light):
+			continue
+		light.directional_shadow_mode = Settings.q(
+			DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+			DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
+			DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+		light.directional_shadow_max_distance = Settings.q(35.0, 50.0, 70.0)
+		light.directional_shadow_blend_splits = Settings.graphics == "high"
+
+
+## Točkaste luči brez senc, ki so daleč od kamere, se izklopijo (distance fade) –
+## v Forward+ vsaka luč stane pri vsakem pikslu v svojem dosegu.
+func _optimize_lights(scene: Node) -> void:
+	for node in scene.find_children("*", "Light3D", true, false):
+		if node is DirectionalLight3D:
+			continue
+		var l := node as Light3D
+		if not l.distance_fade_enabled:
+			l.distance_fade_enabled = true
+			l.distance_fade_begin = 40.0
+			l.distance_fade_length = 10.0
+			l.distance_fade_shadow = 20.0
 
 
 func _setup_environment(env: Environment) -> void:
@@ -74,14 +121,12 @@ func _setup_environment(env: Environment) -> void:
 	env.tonemap_exposure = 1.0
 
 	# Kontaktne sence – blago, da ne počrnijo obrazov
-	env.ssao_enabled = true
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 1.0
 	env.ssao_power = 1.2
 	env.ssao_detail = 0.5
 
 	# Odbita svetloba (barve se "prelivajo" na sosednje ploskve)
-	env.ssil_enabled = true
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.6
 
@@ -113,7 +158,6 @@ func _setup_key_light(light: DirectionalLight3D) -> void:
 	light.light_color = light.light_color.lerp(Color(1.0, 0.94, 0.85), 0.5)
 	light.shadow_enabled = true
 	light.shadow_blur = 1.2
-	light.directional_shadow_max_distance = 60.0
 
 
 ## Vsi modeli s skeletom (Matko, NPC-ji) dobijo plast za luči likov.

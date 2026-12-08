@@ -375,7 +375,7 @@ func _make_matko_viewport(parent: Node) -> SubViewport:
 	vp.size = Vector2i(256, 256)
 	vp.transparent_bg = true
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_2X if Settings.graphics == "low" else Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 	var env := Environment.new()

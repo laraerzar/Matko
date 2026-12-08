@@ -1,5 +1,5 @@
 extends PanelContainer
-## Plošča z nastavitvami (glasnost, miška, celozaslonski način).
+## Plošča z nastavitvami (glasnost, miška, kamera, grafika, celozaslonski način).
 ## Uporabljata jo glavni meni in meni za pavzo.
 
 signal closed
@@ -13,6 +13,7 @@ var _sensitivity_value: Label
 var _invert: CheckButton
 var _camera_mode: OptionButton
 var _fullscreen: CheckButton
+var _graphics: OptionButton
 var back_button: Button
 
 
@@ -69,6 +70,14 @@ func _ready() -> void:
 	_invert.toggled.connect(func(on: bool): Settings.set_invert_y(on))
 	_add_row(grid, "Obrni navpično os kamere", _invert, Control.new())
 
+	_graphics = OptionButton.new()
+	_graphics.add_item("Nizka", 0)
+	_graphics.add_item("Srednja", 1)
+	_graphics.add_item("Visoka", 2)
+	_graphics.tooltip_text = "Nizka: hitrejše delovanje na šibkejših računalnikih.\nVisoka: mehkejše sence, odbita svetloba, ostrejši robovi."
+	_graphics.item_selected.connect(func(i: int): Settings.set_graphics(Settings.GRAPHICS_LEVELS[i]))
+	_add_row(grid, "Kakovost grafike", _graphics, Control.new())
+
 	_fullscreen = CheckButton.new()
 	_fullscreen.toggled.connect(func(on: bool): Settings.set_fullscreen(on))
 	_add_row(grid, "Celozaslonski način", _fullscreen, Control.new())
@@ -94,6 +103,7 @@ func refresh() -> void:
 	_invert.set_pressed_no_signal(Settings.invert_y)
 	_camera_mode.select(0 if Settings.camera_mode == "always" else 1)
 	_fullscreen.set_pressed_no_signal(Settings.is_fullscreen())
+	_graphics.select(maxi(0, Settings.GRAPHICS_LEVELS.find(Settings.graphics)))
 
 
 func focus_first() -> void:
