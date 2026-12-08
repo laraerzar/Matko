@@ -30,6 +30,7 @@ var _bridge: Node3D
 var _gate_doors: Array[MeshInstance3D] = []
 var _hatch_doors: Array[MeshInstance3D] = []
 var _hatch_frame: Node3D
+var _gate_node: Node3D
 var _ship_interior: MeshInstance3D
 var _main_jets: Array[Node3D] = []
 var _lift_jets: Array[Node3D] = []
@@ -232,6 +233,7 @@ func _build_gate() -> void:
 	var h := _open_h
 	var gate := Node3D.new()
 	gate.name = "BoardingGate"
+	_gate_node = gate
 	gate.position = Vector3(GATE_X, 0.0, EDGE_Z)
 	station.add_child(gate)
 
@@ -863,6 +865,39 @@ func _cell(text: String, size: int, color: Color, mono: bool = false) -> Label:
 	return l
 
 
+# ---------- izbira kadra za vzlet ----------
+
+## Preizkusi več položajev kamere in vzame prvega, iz katerega ladje ne zakriva
+## tabla odhodov, vrata ali terminal (prej je kamera stala tik za tablo).
+func _pick_exterior_camera() -> Vector3:
+	var target := _ship_box.get_center() + Vector3(0, _ship_box.size.y * 0.3, 0)
+	var candidates := [
+		Vector3(GATE_X + 11.0, 7.0, EDGE_Z + 2.5),   # desno na ploščadi
+		Vector3(GATE_X + 6.0, 9.0, EDGE_Z + 7.0),    # desno zadaj, višje
+		Vector3(GATE_X - 4.0, 11.0, EDGE_Z + 9.0),   # visoko nad ploščadjo
+		Vector3(GATE_X, 14.0, EDGE_Z + 12.0),
+	]
+	var blockers: Array[AABB] = []
+	for n in [_board_holder, _gate_node, station.get_node_or_null("Terminal")]:
+		if n is Node3D and is_instance_valid(n):
+			var box := _aabb(n as Node3D).grow(0.4)
+			if box.size != Vector3.ZERO:
+				blockers.append(box)
+	for c in candidates:
+		var clear := true
+		# Preverimo do središča in do obeh koncev ladje
+		for p in [target, target + Vector3(_ship_box.size.x * 0.4, 0, 0), target - Vector3(_ship_box.size.x * 0.4, 0, 0)]:
+			for b in blockers:
+				if b.intersects_segment(c, p) != null:
+					clear = false
+					break
+			if not clear:
+				break
+		if clear:
+			return c
+	return candidates[candidates.size() - 1]
+
+
 # ---------- ogled table (E) ----------
 
 var _board_holder: Node3D
@@ -1055,7 +1090,7 @@ func board_and_depart(planet_id: String) -> void:
 	# 2) Zunanji posnetek: most se odklopi, potisniki za vzlet se prižgejo
 	if not _skip:
 		_cam_mode = "fixed"
-		_cam_fixed_pos = Vector3(GATE_X - 16.0, 5.5, EDGE_Z + 4.0)
+		_cam_fixed_pos = _pick_exterior_camera()
 		_cam.global_position = _cam_fixed_pos
 		_cam.fov = 55.0
 		create_tween().tween_property(_bridge, "position:z", EDGE_Z + 2.5, 2.0).set_trans(Tween.TRANS_SINE)
