@@ -38,9 +38,9 @@ func _ready() -> void:
 
 	%Operators/ExponentButton.pressed.connect(_append.bind("pow(", "pow("))
 	%Operators/AddButton.pressed.connect(_append.bind("+", "+"))
-	%Operators/MultiplyButton.pressed.connect(_append.bind("*", "×"))
-	%Operators/SubtractButton.pressed.connect(_append.bind("-", "\u2212"))
-	%Operators/DivideButton.pressed.connect(_append.bind("/", "÷"))
+	%Operators/MultiplyButton.pressed.connect(_append.bind("×", "*"))
+	%Operators/SubtractButton.pressed.connect(_append.bind("\u2212", "-"))
+	%Operators/DivideButton.pressed.connect(_append.bind("÷", "/"))
 	$ScientificKeys/SqrtButton.pressed.connect(_append.bind("sqrt(", "sqrt("))
 	$ScientificKeys/SinButton.pressed.connect(_append.bind("sin(", "sin_deg("))
 	$ScientificKeys/ArcsinButton.pressed.connect(_append.bind("arcsin(", "arcsin_deg("))
