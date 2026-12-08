@@ -1,32 +1,28 @@
 extends Node
 
 # uvod in zaključek planeta; vzorec kot market_flow.gd
-const INTRO_LINES: Array[String] = [
-	"Matko: Pristali smo na planetu, kjer se vse vrti in niha. Da popravim navigacijo ladje, moram umeriti tri naprave.",
-	"Na vsaki postaji reši nalogo s pravo formulo in enotami. Odgovor velja, če je znotraj ±2 % točne vrednosti.",
-	"Premikanje: W, A, S, D. Interakcija: E. Kamera: drži desni gumb miške.",
-]
-
-const OUTRO_LINES: Array[String] = [
-	"Vse tri naprave so umerjene! Pojdi skozi vrata, da nadaljuješ pot.",
-]
+# skupen za planete z autoloadom napredka (intro_shown, outro_shown, all_completed)
+@export_multiline var intro_lines: Array[String] = []
+@export_multiline var outro_lines: Array[String] = []
 
 @export var player: CharacterBody3D
 @export var message_layer: CanvasLayer
 @export var message_text: Label
+@export var progress_path: NodePath = ^"/root/NihanjeGameProgress"
 
 var lines: Array[String] = []
 var line_index := 0
 var message_active := false
 
 func _ready() -> void:
+	var progress = get_node(progress_path)
 	message_layer.visible = false
-	if not NihanjeGameProgress.intro_shown:
-		NihanjeGameProgress.intro_shown = true
-		show_message(INTRO_LINES)
-	elif NihanjeGameProgress.all_completed() and not NihanjeGameProgress.outro_shown:
-		NihanjeGameProgress.outro_shown = true
-		show_message(OUTRO_LINES)
+	if not progress.intro_shown:
+		progress.intro_shown = true
+		show_message(intro_lines)
+	elif progress.all_completed() and not progress.outro_shown:
+		progress.outro_shown = true
+		show_message(outro_lines)
 
 # pokažem sporočilo in zamrznem igralca, dokler ga ne prebere
 func show_message(new_lines: Array[String]) -> void:

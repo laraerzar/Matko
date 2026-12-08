@@ -1,0 +1,596 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://Scenes/market/market_scene/camera_pivot.gd" id="2_pivot"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/station.gd" id="3_station"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/exit_gate.gd" id="4_gate"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/planet_flow.gd" id="5_flow"]
+[ext_resource type="Script" path="res://Scenes/space_station/stars.gd" id="6_stars"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.65, 0.95, 1)
+ambient_light_energy = 0.45
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="MatGround"]
+albedo_color = Color(0.17, 0.19, 0.23, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.13, 0.14, 0.19, 1)
+metallic = 0.4
+
+[sub_resource type="StandardMaterial3D" id="MatCopper"]
+albedo_color = Color(0.72, 0.45, 0.2, 1)
+metallic = 0.85
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MatCore"]
+albedo_color = Color(0.3, 0.31, 0.34, 1)
+metallic = 0.9
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="MatCable"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatCableRed"]
+albedo_color = Color(0.65, 0.08, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatGlow"]
+albedo_color = Color(0.3, 0.7, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.7, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="StandardMaterial3D" id="MatGate"]
+albedo_color = Color(0.95, 0.8, 0.25, 1)
+emission_enabled = true
+emission = Color(0.95, 0.8, 0.25, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="StandardMaterial3D" id="MatSpark"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.75, 0.9, 1, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="ParticleProcessMaterial" id="SparkProcess"]
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+gravity = Vector3(0, -6, 0)
+
+[sub_resource type="SphereMesh" id="SparkMesh"]
+material = SubResource("MatSpark")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="BoxShape3D" id="StationShape"]
+size = Vector3(3.5, 2, 3.5)
+
+[sub_resource type="BoxShape3D" id="GateShape"]
+size = Vector3(4, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BlockerShape"]
+size = Vector3(4, 4, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="DialogBox"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.02, 0.03, 0.08, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.7, 1, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="ElektrikaPlanet" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 10, 0)
+light_color = Color(0.8, 0.85, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Stars" type="Node3D" parent="."]
+script = ExtResource("6_stars")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 7)
+camera_relative_movement = true
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+script = ExtResource("2_pivot")
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+transform = Transform3D(0.7071068, -0.26488686, 0.655618, 0, 0.92718387, 0.3746066, -0.7071068, -0.26488686, 0.655618, 5, 5, 5)
+current = true
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(40, 1, 40)
+material = SubResource("MatGround")
+
+[node name="WallLeft" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 24.5)
+material = SubResource("MatWall")
+
+[node name="WallRight" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.5, 0)
+use_collision = true
+size = Vector3(0.5, 3, 24.5)
+material = SubResource("MatWall")
+
+[node name="WallFront" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 12.25)
+use_collision = true
+size = Vector3(24.5, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="WallBackLeft" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.5, -12.25)
+use_collision = true
+size = Vector3(10, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="WallBackRight" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, -12.25)
+use_collision = true
+size = Vector3(10, 3, 0.5)
+material = SubResource("MatWall")
+
+[node name="GateArch" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -12.25)
+size = Vector3(4.6, 1, 0.6)
+material = SubResource("MatGate")
+
+[node name="Lab" type="Node3D" parent="."]
+
+[node name="Coil1" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 1.2, 3)
+use_collision = true
+radius = 0.35
+height = 2.4
+material = SubResource("MatCore")
+
+[node name="Turn1" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn2" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.54, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn3" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18000000000000005, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn4" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18000000000000005, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn5" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5399999999999999, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn6" type="CSGTorus3D" parent="Lab/Coil1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8999999999999998, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Coil2" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.2, 3)
+use_collision = true
+radius = 0.35
+height = 2.4
+material = SubResource("MatCore")
+
+[node name="Turn1" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn2" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.54, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn3" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18000000000000005, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn4" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18000000000000005, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn5" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5399999999999999, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Turn6" type="CSGTorus3D" parent="Lab/Coil2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8999999999999998, 0)
+inner_radius = 0.35
+outer_radius = 0.6
+material = SubResource("MatCopper")
+
+[node name="Tesla1" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.25, 10.5)
+use_collision = true
+radius = 0.15
+height = 2.5
+material = SubResource("MatCore")
+
+[node name="Ring1" type="CSGTorus3D" parent="Lab/Tesla1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+inner_radius = 0.15
+outer_radius = 0.45
+material = SubResource("MatCopper")
+
+[node name="Ring2" type="CSGTorus3D" parent="Lab/Tesla1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+inner_radius = 0.15
+outer_radius = 0.4
+material = SubResource("MatCopper")
+
+[node name="Top" type="CSGSphere3D" parent="Lab/Tesla1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+radius = 0.4
+material = SubResource("MatGlow")
+
+[node name="Light" type="OmniLight3D" parent="Lab/Tesla1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Lab/Tesla1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+amount = 24
+lifetime = 0.4
+explosiveness = 0.5
+randomness = 0.6
+process_material = SubResource("SparkProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Tesla2" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.25, 10.5)
+use_collision = true
+radius = 0.15
+height = 2.5
+material = SubResource("MatCore")
+
+[node name="Ring1" type="CSGTorus3D" parent="Lab/Tesla2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+inner_radius = 0.15
+outer_radius = 0.45
+material = SubResource("MatCopper")
+
+[node name="Ring2" type="CSGTorus3D" parent="Lab/Tesla2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+inner_radius = 0.15
+outer_radius = 0.4
+material = SubResource("MatCopper")
+
+[node name="Top" type="CSGSphere3D" parent="Lab/Tesla2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+radius = 0.4
+material = SubResource("MatGlow")
+
+[node name="Light" type="OmniLight3D" parent="Lab/Tesla2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Lab/Tesla2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+amount = 24
+lifetime = 0.4
+explosiveness = 0.5
+randomness = 0.6
+process_material = SubResource("SparkProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Tesla3" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.25, -10.5)
+use_collision = true
+radius = 0.15
+height = 2.5
+material = SubResource("MatCore")
+
+[node name="Ring1" type="CSGTorus3D" parent="Lab/Tesla3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+inner_radius = 0.15
+outer_radius = 0.45
+material = SubResource("MatCopper")
+
+[node name="Ring2" type="CSGTorus3D" parent="Lab/Tesla3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+inner_radius = 0.15
+outer_radius = 0.4
+material = SubResource("MatCopper")
+
+[node name="Top" type="CSGSphere3D" parent="Lab/Tesla3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+radius = 0.4
+material = SubResource("MatGlow")
+
+[node name="Light" type="OmniLight3D" parent="Lab/Tesla3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Lab/Tesla3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+amount = 24
+lifetime = 0.4
+explosiveness = 0.5
+randomness = 0.6
+process_material = SubResource("SparkProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Tesla4" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.25, -10.5)
+use_collision = true
+radius = 0.15
+height = 2.5
+material = SubResource("MatCore")
+
+[node name="Ring1" type="CSGTorus3D" parent="Lab/Tesla4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+inner_radius = 0.15
+outer_radius = 0.45
+material = SubResource("MatCopper")
+
+[node name="Ring2" type="CSGTorus3D" parent="Lab/Tesla4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+inner_radius = 0.15
+outer_radius = 0.4
+material = SubResource("MatCopper")
+
+[node name="Top" type="CSGSphere3D" parent="Lab/Tesla4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+radius = 0.4
+material = SubResource("MatGlow")
+
+[node name="Light" type="OmniLight3D" parent="Lab/Tesla4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.45, 0.75, 1, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Sparks" type="GPUParticles3D" parent="Lab/Tesla4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+amount = 24
+lifetime = 0.4
+explosiveness = 0.5
+randomness = 0.6
+process_material = SubResource("SparkProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="CableA" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -9.0, 0.08, -3.0)
+radius = 0.08
+height = 3.2
+material = SubResource("MatCable")
+
+[node name="CableB" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 9.0, 0.08, -3.0)
+radius = 0.08
+height = 3.2
+material = SubResource("MatCableRed")
+
+[node name="CableC" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -10.6, 0.08, 0.2)
+radius = 0.08
+height = 5.6
+material = SubResource("MatCable")
+
+[node name="CableD" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 10.6, 0.08, 0.2)
+radius = 0.08
+height = 5.6
+material = SubResource("MatCableRed")
+
+[node name="CableE" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.9, 0.08, -8.6)
+radius = 0.08
+height = 7.2
+material = SubResource("MatCable")
+
+[node name="CableF" type="CSGCylinder3D" parent="Lab"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.9, 0.08, -8.6)
+radius = 0.08
+height = 7.2
+material = SubResource("MatCableRed")
+
+[node name="Stations" type="Node3D" parent="."]
+
+[node name="Kapljica" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.6, -3)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatCopper")
+
+[node name="Glow" type="CSGTorus3D" parent="Stations/Kapljica"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+inner_radius = 0.75
+outer_radius = 0.95
+material = SubResource("MatGlow")
+
+[node name="Area" type="Area3D" parent="Stations/Kapljica" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/elektrika_magnetizem/droplet/droplet_game.tscn"
+station = 0
+station_label = NodePath("../Label")
+progress_path = NodePath("/root/ElektrikaGameProgress")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/Kapljica/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/Kapljica"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "KAPLJICA"
+
+[node name="Kondenzator" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -5)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatCopper")
+
+[node name="Glow" type="CSGTorus3D" parent="Stations/Kondenzator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+inner_radius = 0.75
+outer_radius = 0.95
+material = SubResource("MatGlow")
+
+[node name="Area" type="Area3D" parent="Stations/Kondenzator" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/elektrika_magnetizem/capacitor/capacitor_game.tscn"
+station = 1
+station_label = NodePath("../Label")
+progress_path = NodePath("/root/ElektrikaGameProgress")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/Kondenzator/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/Kondenzator"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "KONDENZATOR"
+
+[node name="NihajniKrog" type="CSGCylinder3D" parent="Stations"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.6, -3)
+use_collision = true
+radius = 1.0
+height = 1.2
+material = SubResource("MatCopper")
+
+[node name="Glow" type="CSGTorus3D" parent="Stations/NihajniKrog"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+inner_radius = 0.75
+outer_radius = 0.95
+material = SubResource("MatGlow")
+
+[node name="Area" type="Area3D" parent="Stations/NihajniKrog" node_paths=PackedStringArray("station_label")]
+script = ExtResource("3_station")
+minigame_scene_path = "res://Scenes/elektrika_magnetizem/lc_circuit/lc_circuit_game.tscn"
+station = 2
+station_label = NodePath("../Label")
+progress_path = NodePath("/root/ElektrikaGameProgress")
+
+[node name="Shape" type="CollisionShape3D" parent="Stations/NihajniKrog/Area"]
+shape = SubResource("StationShape")
+
+[node name="Label" type="Label3D" parent="Stations/NihajniKrog"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 0)
+billboard = 1
+text = "NIHAJNI KROG"
+
+[node name="GateBlocker" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -11.7)
+
+[node name="Shape" type="CollisionShape3D" parent="GateBlocker"]
+shape = SubResource("BlockerShape")
+
+[node name="ExitGate" type="Area3D" parent="." node_paths=PackedStringArray("blocker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12.6)
+script = ExtResource("4_gate")
+planet_id = "elektrika_magnetizem"
+blocker = NodePath("../GateBlocker/Shape")
+progress_path = NodePath("/root/ElektrikaGameProgress")
+
+[node name="Shape" type="CollisionShape3D" parent="ExitGate"]
+shape = SubResource("GateShape")
+
+[node name="GateLabel" type="Label3D" parent="ExitGate"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.3, 0.6)
+billboard = 1
+text = "IZHOD"
+
+[node name="IntroLayer" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="IntroLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 120
+theme_override_constants/margin_bottom = 30
+
+[node name="Box" type="PanelContainer" parent="IntroLayer/Margin"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("DialogBox")
+
+[node name="VBox" type="VBoxContainer" parent="IntroLayer/Margin/Box"]
+layout_mode = 2
+
+[node name="IntroText" type="Label" parent="IntroLayer/Margin/Box/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+
+[node name="ContinueHint" type="Label" parent="IntroLayer/Margin/Box/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Pritisni preslednico za naprej..."
+horizontal_alignment = 2
+
+[node name="Flow" type="Node" parent="." node_paths=PackedStringArray("player", "message_layer", "message_text")]
+script = ExtResource("5_flow")
+player = NodePath("../Player")
+message_layer = NodePath("../IntroLayer")
+message_text = NodePath("../IntroLayer/Margin/Box/VBox/IntroText")
+progress_path = NodePath("/root/ElektrikaGameProgress")
+intro_lines = Array[String](["Matko: Ob pristanku je v ladjo udarila strela in pregorela je skoraj vsa elektronika. Na tem planetu je star električni laboratorij, kjer jo lahko popravim.", "Najprej umerim senzor naboja (KAPLJICA), nato usmerjevalnik curka delcev (KONDENZATOR) in nazadnje radio za zvezo z bazo (NIHAJNI KROG). Postaje se odklepajo po vrsti.", "Vsako nalogo reši s pravo formulo in enotami. Odgovor velja, če je znotraj ±2 % točne vrednosti; gumb Namig pokaže formulo.", "Premikanje: W, A, S, D. Interakcija: E. Kamera: drži desni gumb miške."])
+outro_lines = Array[String](["Elektronika ladje spet deluje in radio je ujel signal baze! Pojdi skozi vrata, da nadaljuješ pot."])

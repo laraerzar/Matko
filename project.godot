@@ -33,6 +33,7 @@ GameState="*uid://dv8xbv1wuut5k"
 NumbersGameProgress="*uid://lqycmffskboc"
 FractionGameProgress="*uid://bl0frtelkfekf"
 NihanjeGameProgress="*res://Scenes/krozenje_nihanje/nihanje_game_progress.gd"
+ElektrikaGameProgress="*res://Scenes/elektrika_magnetizem/elektrika_game_progress.gd"
 
 [display]
 

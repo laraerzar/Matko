@@ -43,4 +43,7 @@ static func parse(text: String) -> Variant:
 	return t.to_float() if t.is_valid_float() else null
 
 static func is_close(value: float, target: float, tol: float) -> bool:
-	return absf(value - target) <= maxf(absf(target) * tol, 1e-9)
+	# samo relativna toleranca, sicer bi pri majhnih vrednostih (npr. C ~ 10⁻¹¹ F) šlo skozi vse
+	if target == 0.0:
+		return absf(value) <= 1e-9
+	return absf(value - target) <= absf(target) * tol

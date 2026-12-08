@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://Scenes/market/market_scene/camera_pivot.gd" id="2_pivot"]
 [ext_resource type="Script" path="res://Scenes/krozenje_nihanje/station.gd" id="3_station"]
 [ext_resource type="Script" path="res://Scenes/krozenje_nihanje/exit_gate.gd" id="4_gate"]
-[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/nihanje_flow.gd" id="5_flow"]
+[ext_resource type="Script" path="res://Scenes/krozenje_nihanje/planet_flow.gd" id="5_flow"]
 [ext_resource type="Script" path="res://Scenes/space_station/stars.gd" id="6_stars"]
 
 [sub_resource type="Environment" id="Env"]
@@ -236,3 +236,5 @@ script = ExtResource("5_flow")
 player = NodePath("../Player")
 message_layer = NodePath("../IntroLayer")
 message_text = NodePath("../IntroLayer/Margin/Box/VBox/IntroText")
+intro_lines = Array[String](["Matko: Pristali smo na planetu, kjer se vse vrti in niha. Da popravim navigacijo ladje, moram umeriti tri naprave.", "Na vsaki postaji reši nalogo s pravo formulo in enotami. Odgovor velja, če je znotraj ±2 % točne vrednosti.", "Premikanje: W, A, S, D. Interakcija: E. Kamera: drži desni gumb miške."])
+outro_lines = Array[String](["Vse tri naprave so umerjene! Pojdi skozi vrata, da nadaljuješ pot."])

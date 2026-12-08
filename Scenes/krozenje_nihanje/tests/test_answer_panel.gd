@@ -13,5 +13,8 @@ func _init() -> void:
 	assert(not AnswerPanel.is_close(2.10, 2.006, 0.02))
 	assert(AnswerPanel.is_close(-9.9, -10.0, 0.02))
 	assert(AnswerPanel.is_close(0.0, 0.0, 0.02))
+	# majhne vrednosti: 10-krat napačna kapaciteta ne sme biti pravilna
+	assert(not AnswerPanel.is_close(6.9e-11, 6.9e-12, 0.02))
+	assert(AnswerPanel.is_close(1.03e-17, 1.04e-17, 0.02))
 	print("test_answer_panel: OK")
 	quit()
