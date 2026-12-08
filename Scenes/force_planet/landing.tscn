@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://1uqlsqs1r22o"]
+
+[ext_resource type="Texture2D" uid="uid://ccqgos6lb80xs" path="res://Assets/Sprites/force_planet/landing/rocket.svg" id="1_bke8a"]
+[ext_resource type="Script" uid="uid://cfr8rlpxsinho" path="res://Scenes/force_planet/landing.gd" id="1_cfyko"]
+[ext_resource type="Texture2D" uid="uid://di340hgk43n5f" path="res://Assets/Sprites/force_planet/landing/ground.svg" id="3_rb2vb"]
+[ext_resource type="Texture2D" uid="uid://dgqcbfvyosc8u" path="res://Assets/Sprites/force_planet/landing/sky.svg" id="4_sytnx"]
+[ext_resource type="PackedScene" uid="uid://n0fgo8k7omwh" path="res://Scenes/Misc/calculator/Calculator.tscn" id="5_sytnx"]
+
+[node name="Landing" type="Control" unique_id=143438524]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cfyko")
+
+[node name="Sky" type="Sprite2D" parent="." unique_id=1850366182]
+z_index = -1
+position = Vector2(124.50001, 304)
+scale = Vector2(0.11879773, 0.09313725)
+texture = ExtResource("4_sytnx")
+
+[node name="Rocket" type="Sprite2D" parent="." unique_id=1519513461]
+position = Vector2(124, 24.999992)
+scale = Vector2(0.14044945, 0.14044945)
+texture = ExtResource("1_bke8a")
+
+[node name="Ground" type="Sprite2D" parent="." unique_id=351521403]
+position = Vector2(124.625015, 578)
+scale = Vector2(0.15242034, 0.15206745)
+texture = ExtResource("3_rb2vb")
+
+[node name="Calculator" parent="." unique_id=1723894221 instance=ExtResource("5_sytnx")]
+layout_mode = 0
+offset_left = 667.0
+offset_top = 18.0
+offset_right = 1127.0
+offset_bottom = 510.0
+
+[node name="Instructions" type="Label" parent="." unique_id=592157943]
+layout_mode = 0
+offset_left = 266.0
+offset_top = 17.0
+offset_right = 654.0
+offset_bottom = 466.0
+theme_override_constants/paragraph_spacing = 12
+text = "Navodila"
+autowrap_mode = 3
+
+[connection signal="result_calculated" from="Calculator" to="." method="_on_calculator_result_calculated"]
