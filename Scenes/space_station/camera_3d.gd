@@ -12,11 +12,14 @@ extends Camera3D
 @export var camera_distance: float = 12.0
 @export var aim_height: float = 3.0
 @export_range(-90.0, 90.0) var yaw_degrees: float = 0.0
+## Kako hitro kamera dohiti igralca (večje = hitreje, 0 = brez glajenja).
+@export var follow_speed: float = 6.0
 
-func _ready() -> void:
-	print("Camera script running. Target = ", target)
+var _initialized := false
+var _look_point := Vector3.ZERO
 
-func _process(_delta: float) -> void:
+
+func _process(delta: float) -> void:
 	if target == null:
 		return
 
@@ -28,6 +31,15 @@ func _process(_delta: float) -> void:
 	var cam_pos := target_pos + offset
 	cam_pos.x = clampf(cam_pos.x, min_x, max_x)
 	cam_pos.z = clampf(cam_pos.z, min_z, max_z)
+	var look := target_pos + Vector3(0.0, aim_height, 0.0)
 
-	global_position = cam_pos
-	look_at(target_pos + Vector3(0.0, aim_height, 0.0), Vector3.UP)
+	if not _initialized or follow_speed <= 0.0:
+		_initialized = true
+		global_position = cam_pos
+		_look_point = look
+	else:
+		var w := 1.0 - exp(-follow_speed * delta)
+		global_position = global_position.lerp(cam_pos, w)
+		_look_point = _look_point.lerp(look, w)
+
+	look_at(_look_point, Vector3.UP)

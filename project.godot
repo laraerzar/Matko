@@ -11,12 +11,23 @@ config_version=5
 [application]
 
 config/name="Matko"
-run/main_scene="uid://bafs02yabb4mv"
+run/main_scene="res://Scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
+Settings="*res://Scripts/Polish/settings.gd"
+AudioDirector="*res://Scripts/Polish/audio_director.gd"
+UiPolish="*res://Scripts/Polish/ui_polish.gd"
+SceneTransition="*res://Scripts/Polish/scene_transition.gd"
+PauseMenu="*res://Scripts/Polish/pause_menu.gd"
+ScenePolish="*res://Scripts/Polish/scene_polish.gd"
+GameHud="*res://Scripts/Polish/game_hud.gd"
+Celebration="*res://Scripts/Polish/celebration.gd"
+DevTools="*res://Scripts/Polish/dev_tools.gd"
+DialogPolish="*res://Scripts/Polish/dialog_polish.gd"
+SaveGame="*res://Scripts/Polish/save_game.gd"
 MarketGameProgress="*uid://cb4d7c4cc3dfv"
 GameState="*uid://dv8xbv1wuut5k"
 NumbersGameProgress="*uid://lqycmffskboc"
@@ -42,3 +53,5 @@ interact={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+anti_aliasing/quality/msaa_3d=2

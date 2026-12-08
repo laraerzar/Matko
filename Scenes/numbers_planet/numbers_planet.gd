@@ -146,7 +146,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 #mini igra
 func open_computer_game() -> void:
-	get_tree().change_scene_to_file("res://Scenes/numbers_planet/cart_game.tscn")
+	get_tree().change_scene_to_file("res://Scenes/numbers_planet/number_blocks_game.tscn")
 
 
 #animacija puščice
