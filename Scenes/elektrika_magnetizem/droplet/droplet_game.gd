@@ -127,11 +127,11 @@ func _enter_step(new_step: int) -> void:
 			u = u2
 			y = A_POS * d
 			v = 0.0
-			task_label.text = "Napetost povečamo na U₂ = %s V in kapljico zadržimo v točki A. Med točkama A in B je potencialna razlika ΔU = %s V.\nKolikšno delo opravi električna sila, ko se kapljica premakne od A do B? Odgovor v J." % [F.num(u2, 1), F.num(du, 2)]
+			task_label.text = "Napetost povečamo na U₂ = %s V in kapljico (q = %s C) zadržimo v točki A. Med točkama A in B je potencialna razlika ΔU = %s V.\nKolikšno delo opravi električna sila, ko se kapljica premakne od A do B? Odgovor v J." % [F.num(u2, 1), F.sci(q, 3), F.num(du, 2)]
 			hint_text = "A = q·ΔU"
 			answer_panel.ask(P.work(q, du), "J")
 		3:
-			task_label.text = "Kapljica v točki A miruje. Kolikšno hitrost ima v točki B (m = %s kg)? Točka B je %s mm nad točko A.\nUpor zraka je zanemarljiv, teže pa ne zanemari." % [F.sci(m), F.num(_ab() * 1000.0, 2)]
+			task_label.text = "Kapljica v točki A miruje. Kolikšno hitrost ima v točki B (m = %s kg)? Točka B je %s mm nad točko A, električna sila na poti opravi delo A = %s J.\nUpor zraka je zanemarljiv, teže pa ne zanemari." % [F.sci(m), F.num(_ab() * 1000.0, 2), F.sci(P.work(q, du), 3)]
 			hint_text = "Delo električne sile gre v potencialno in kinetično energijo:  A = m·g·h + ½·m·v²  →  v = √(2(A − m·g·h) / m)"
 			answer_panel.ask(P.speed(P.work(q, du) - m * P.G * _ab(), m), "m/s")
 		4:
@@ -151,7 +151,7 @@ func _on_answered(correct: bool) -> void:
 		return
 	if step == 2 and not ev_part:
 		ev_part = true
-		task_label.text += "\nPravilno, A = %s J. Izrazi isto delo še v elektronvoltih." % F.sci(P.work(q, du), 3)
+		task_label.text += "\nPravilno, A = %s J. Kapljici manjka N = %d elektronov. Izrazi isto delo še v elektronvoltih." % [F.sci(P.work(q, du), 3), n_electrons]
 		hint_text = "1 eV = 1,6·10⁻¹⁹ J  →  A[eV] = A[J] / e = N·ΔU"
 		hint_label.visible = false
 		answer_panel.ask(P.work_ev(q, du), "eV")

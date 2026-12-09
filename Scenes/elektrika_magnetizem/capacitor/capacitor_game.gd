@@ -108,12 +108,12 @@ func _enter_step(new_step: int) -> void:
 			flight = -1.0
 			fire_button.disabled = false
 			fire_feedback.text = ""
-			task_label.text = "Skozi sredino kondenzatorja vleti %s (m = %s kg, q = %s C) vzporedno s ploščama s hitrostjo v₀ = %s m/s.\nNastavi napetost, da na izhodu (x = L = %s cm) zadene režo na zaslonu %s mm %s sredino, in ga izstreli." % [_particle_name(), F.sci(m, 3), F.sci(q, 3), F.sci(v0), F.num(l * 100.0, 1), F.num(absf(y_target) * 1000.0, 1), "nad" if y_target > 0.0 else "pod"]
+			task_label.text = "Skozi sredino kondenzatorja (d = %s cm) vleti %s (m = %s kg, q = %s C) vzporedno s ploščama s hitrostjo v₀ = %s m/s.\nNastavi napetost, da na izhodu (x = L = %s cm) zadene režo na zaslonu %s mm %s sredino, in ga izstreli." % [F.num(d * 100.0, 1), _particle_name(), F.sci(m, 3), F.sci(q, 3), F.sci(v0), F.num(l * 100.0, 1), F.num(absf(y_target) * 1000.0, 1), "nad" if y_target > 0.0 else "pod"]
 			hint_text = "Prečni pospešek a = qU/(md), čas preleta t = L/v₀\ny = ½·a·t² = q·U·L² / (2·m·d·v₀²)  →  U = 2·m·d·v₀²·y / (q·L²)"
 		3:
 			u = u_hit
 			_launch()
-			task_label.text = "Napetost povečamo na U = %s V, zato %s zadene ploščo.\nKolikšna je njegova hitrost tik pred udarcem (v₀ = %s m/s)?" % [F.num(u_hit, 0), _particle_name(), F.sci(v0)]
+			task_label.text = "Napetost povečamo na U = %s V, zato %s zadene ploščo.\nKolikšna je njegova hitrost tik pred udarcem (m = %s kg, q = %s C, v₀ = %s m/s)?" % [F.num(u_hit, 0), _particle_name(), F.sci(m, 3), F.sci(q, 3), F.sci(v0)]
 			hint_text = "Od sredine do plošče preleti potencialno razliko U/2:\n|q|·U/2 = ½·m·v² − ½·m·v₀²  →  v = √(v₀² + |q|·U / m)"
 			answer_panel.ask(P.speed_at_plate(q, m, u_hit, v0), "m/s")
 		4:

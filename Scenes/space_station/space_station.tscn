@@ -75,6 +75,7 @@ corner_radius_bottom_left = 16
 
 [node name="SpaceStation" type="Node3D" unique_id=1775588022]
 script = ExtResource("1_5wg84")
+debug_visit = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=604081344]
 environment = SubResource("Environment_8mjrn")
