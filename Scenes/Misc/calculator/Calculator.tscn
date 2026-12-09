@@ -87,6 +87,7 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [node name="Calculator" type="VBoxContainer" unique_id=1723894221]
+custom_minimum_size = Vector2(460, 0)
 offset_right = 460.0
 theme = SubResource("Theme_calculator")
 script = ExtResource("1_2rwsv")
