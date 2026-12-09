@@ -2,7 +2,7 @@ extends Control
 
 # K2 – vzmetno nihalo in energija (matura pomlad 2025, 5.1–5.5; jesen 2024, 5.2–5.6)
 # korak 0: k iz raztezka; 1: nastavi maso za ciljni T; 2: amplituda iz W; 3: v_max; 4: čas, ko je W_k = W_pr
-const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
+const HUB_SCENE := "res://Scenes/market/market_scene/market.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/spring/spring_physics.gd")
 const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 1

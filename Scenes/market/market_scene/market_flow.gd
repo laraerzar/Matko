@@ -1,17 +1,18 @@
 extends Node
 
 const INTRO_LINES: Array[String] = [
-	"Matko: Ravno pravi čas za nakupe! Ampak je kar velika gneča ... Strankam bom pomagal pri tehtanju, da lahko čim prej nadaljujem svojo avanturo!",
-	"Za premikanje uporabi tipke W, A, S, D, za interakcijo tipko E, za obračanje kamere pa drži desni gumb miške in jo premikaj. Srečno!",
+	"Matko: Pristal sem na tržnici, kjer se vse vrti in niha. Da popravim navigacijo ladje, moram pri treh pultih umeriti tri naprave.",
+	"Na vsaki postaji reši nalogo s pravo formulo in enotami. Odgovor velja, če je znotraj ±2 % točne vrednosti.",
+	"Premikanje: W, A, S, D. Interakcija: E. Kamera: drži desni gumb miške.",
 ]
 
 # besedilo po opravljenih vseh postajah
 const OUTRO_LINES: Array[String] = [
-	"Uspešno opravljeno! Sedaj lahko nadaljuješ svojo avanturo! Pojdi skozi vrata trgovine, da zaključiš stopnjo!",
+	"Vse tri naprave so umerjene! Pojdi skozi vrata trgovine, da nadaljuješ pot.",
 ]
 
 # napis nad vrati, dokler niso opravljene vse postaje
-const GATE_TEXT := "Pomagati moraš vsem strankam na vseh postajah, preden lahko nadaljuješ avanturo!"
+const GATE_TEXT := "Najprej umeri vse tri naprave: NIHALO, VZMET in ORBITA!"
 
 @onready var player = $"../Player"
 @onready var message_layer: CanvasLayer = $"../IntroLayer"
@@ -32,11 +33,11 @@ func _ready() -> void:
 	gate_hint_area.body_entered.connect(_on_gate_area_entered)
 	gate_hint_area.body_exited.connect(_on_gate_area_exited)
 
-	if not MarketGameProgress.intro_shown:
-		MarketGameProgress.intro_shown = true
+	if not NihanjeGameProgress.intro_shown:
+		NihanjeGameProgress.intro_shown = true
 		show_message(INTRO_LINES)
-	elif MarketGameProgress.all_completed() and not MarketGameProgress.outro_shown:
-		MarketGameProgress.outro_shown = true
+	elif NihanjeGameProgress.all_completed() and not NihanjeGameProgress.outro_shown:
+		NihanjeGameProgress.outro_shown = true
 		show_message(OUTRO_LINES)
 
 # Matko je blizu vrat
@@ -51,7 +52,7 @@ func _on_gate_area_exited(body: Node3D) -> void:
 
 # napis je viden samo, če je Matko blizu vrat in niso opravljene vse postaje
 func _update_gate_label(player_near: bool) -> void:
-	gate_label.visible = player_near and not MarketGameProgress.all_completed()
+	gate_label.visible = player_near and not NihanjeGameProgress.all_completed()
 
 # pokažem sporočilo in zamrznem igralca, dokler ga ne prebere
 func show_message(new_lines: Array) -> void:

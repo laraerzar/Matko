@@ -2,7 +2,7 @@ extends Control
 
 # K4 – geostacionarni satelit (matura, 2. pola, 6. naloga)
 # korak 0: hitrost za krožno tirnico; 1: obhodni čas; 2: polmer stacionarne tirnice; 3: čas potovanja signala
-const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
+const HUB_SCENE := "res://Scenes/market/market_scene/market.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/orbit/orbit_physics.gd")
 const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 2

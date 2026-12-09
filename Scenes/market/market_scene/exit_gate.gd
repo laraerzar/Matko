@@ -13,12 +13,12 @@ func _ready() -> void:
 
 # vrata so zaprta, dokler niso opravljene vse tri postaje
 func _update_gate() -> void:
-	blocker.set_deferred("disabled", MarketGameProgress.all_completed())
+	blocker.set_deferred("disabled", NihanjeGameProgress.all_completed())
 
 # igralec je šel skozi vrata, planet je končan, vrnem se na vesoljsko postajo
 func _on_body_entered(body: Node3D) -> void:
-	if finished or not body is CharacterBody3D or not MarketGameProgress.all_completed():
+	if finished or not body is CharacterBody3D or not NihanjeGameProgress.all_completed():
 		return
 	finished = true
 	
-	GameState.call_deferred("finish_planet", planet_id, 0)
+	GameState.call_deferred("finish_planet", planet_id, NihanjeGameProgress.mistakes)

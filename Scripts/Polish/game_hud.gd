@@ -133,16 +133,12 @@ func _objective_for(scene: Node) -> String:
 			return "Popravi računalnik – pritisni E ob njem"
 		return "Pogovori se z delavcem za pultom"
 
-	if path == _scene_of("merske_enote"):
-		if MarketGameProgress.all_completed():
-			return "Pojdi skozi vrata trgovine"
-		var done := int(MarketGameProgress.easy_completed) + int(MarketGameProgress.medium_completed) + int(MarketGameProgress.hard_completed)
-		return "Pomagaj strankam pri tehtanju  (%d/3)" % done
+	# pekarna ("ulomki") je izklopljena v GameState
+	#if path == _scene_of("ulomki"):
+	#	return "Pomagaj pekarju razrezati pice – pritisni E pri pultu"
 
-	if path == _scene_of("ulomki"):
-		return "Pomagaj pekarju razrezati pice – pritisni E pri pultu"
-
-	for id in [["krozenje_nihanje", NihanjeGameProgress], ["elektrika_magnetizem", ElektrikaGameProgress]]:
+	# tržnica ("merske_enote") zdaj gosti naloge kroženja in nihanja
+	for id in [["merske_enote", NihanjeGameProgress], ["elektrika_magnetizem", ElektrikaGameProgress]]:
 		if path == _scene_of(id[0]):
 			var progress: Node = id[1]
 			if progress.all_completed():

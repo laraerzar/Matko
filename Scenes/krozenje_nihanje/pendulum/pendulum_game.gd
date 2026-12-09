@@ -2,7 +2,7 @@ extends Control
 
 # K1 – nitno nihalo na tujem planetu (matura jesen 2025, 2. pola, 5.1–5.8)
 # korak 0: izmeri 10 nihajev → g; 1: nastavi dolžino za ciljni T; 2: dvig h; 3: največja hitrost v
-const HUB_SCENE := "res://Scenes/krozenje_nihanje/nihanje_planet.tscn"
+const HUB_SCENE := "res://Scenes/market/market_scene/market.tscn"
 const P = preload("res://Scenes/krozenje_nihanje/pendulum/pendulum_physics.gd")
 const F = preload("res://Scenes/krozenje_nihanje/fmt.gd")
 const STATION := 0

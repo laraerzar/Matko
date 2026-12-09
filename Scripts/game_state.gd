@@ -4,35 +4,39 @@ const STATION_SCENE: String = "res://Scenes/space_station/space_station.tscn"
 const PLACEHOLDER_SCENE: String = "res://Scenes/placeholder_planet.tscn"
 const ENDING_SCENE: String = "res://Scenes/ending.tscn"
 
-const PLANET_ORDER: Array[String] = ["stevila", "merske_enote", "ulomki", "krozenje_nihanje", "elektrika_magnetizem"]
+# "ulomki" (pekarna) in "krozenje_nihanje" (lastni planet) sta izklopljena: naloge kroženja in nihanja so zdaj na tržnici
+const PLANET_ORDER: Array[String] = ["stevila", "merske_enote", "elektrika_magnetizem"]
 
 # Poti do scen planetov
 const PLANETS: Dictionary = {
 	"stevila": {
 		"name": "Planet števil",
 		"desc": "Števila in računanje",
+		"brief": "Pilot mora hitro in natančno računati.",
 		"texture": "res://Assets/Sprites/planets/planet06.png",
 		"scene": "res://Scenes/numbers_planet/numbers_planet.tscn",
 	},
 	"merske_enote": {
-		"name": "Planet merskih enot",
-		"desc": "Tržnica in tehtnica",
+		"name": "Planet kroženja in nihanja",
+		"desc": "Nihala, vzmeti in tiri na tržnici",
+		"brief": "Za varen vstop v tir mora pilot znati izračunati hitrost kroženja in periodo nihanja.",
 		"texture": "res://Assets/Sprites/planets/planet09.png",
 		"scene": "res://Scenes/market/market_scene/market.tscn",
 	},
-	"ulomki": {
-		"name": "Planet ulomkov",
-		"desc": "Pekarna prijatelja",
-		"texture": "res://Assets/Sprites/planets/planet02.png",
-		"scene": "res://Scenes/Bakery/Bakery.tscn",
-	},
-	"krozenje_nihanje": {
-		"name": "Planet kroženja in nihanja",
-		"desc": "Nihala, vzmeti in tiri",
-		"brief": "Za varen vstop v tir mora pilot znati izračunati hitrost kroženja in periodo nihanja.",
-		"texture": "res://Assets/Sprites/planets/planet05.png",
-		"scene": "res://Scenes/krozenje_nihanje/nihanje_planet.tscn",
-	},
+#	"ulomki": {
+#		"name": "Planet ulomkov",
+#		"desc": "Pekarna in ulomki",
+#		"brief": "Gorivo in tovor je treba razdeliti na prave dele.",
+#		"texture": "res://Assets/Sprites/planets/planet02.png",
+#		"scene": "res://Scenes/Bakery/Bakery.tscn",
+#	},
+#	"krozenje_nihanje": {
+#		"name": "Planet kroženja in nihanja",
+#		"desc": "Nihala, vzmeti in tiri",
+#		"brief": "Za varen vstop v tir mora pilot znati izračunati hitrost kroženja in periodo nihanja.",
+#		"texture": "res://Assets/Sprites/planets/planet05.png",
+#		"scene": "res://Scenes/krozenje_nihanje/nihanje_planet.tscn",
+#	},
 	"elektrika_magnetizem": {
 		"name": "Planet elektrike in magnetizma",
 		"desc": "Naboji, kondenzatorji in nihajni krogi",
@@ -66,15 +70,22 @@ func is_next(id: String) -> bool:
 func station_visit() -> int:
 	return clampi(completed_planets.size(), 1, 2)
 
+## true, ko teče prava igra (nova ali nadaljevana) – postaja takrat ne simulira napredka za test.
+var in_game := false
+
+## Nova igra se začne na postaji, kjer inštruktorica Vega razloži zgodbo (Scripts/Polish/story.gd).
 func start_game() -> void:
 	completed_planets.clear()
 	MarketGameProgress.reset()
 	NumbersGameProgress.reset()
 	NihanjeGameProgress.reset()
 	ElektrikaGameProgress.reset()
+	FractionGameProgress.reset()
 	total_mistakes = 0
 	_finishing = false
-	go_to_planet(PLANET_ORDER[0])
+	in_game = true
+	current_planet = ""
+	_change_scene(STATION_SCENE, "Postaja Orion", "Vesoljska akademija")
 
 func go_to_planet(id: String) -> void:
 	current_planet = id
@@ -97,7 +108,7 @@ func finish_planet(id: String, mistakes: int) -> void:
 		current_planet = ""
 		_change_scene(ENDING_SCENE)
 	else:
-		_change_scene(STATION_SCENE, "Vesoljska postaja", "Vkrcanje pri vratih A1")
+		_change_scene(STATION_SCENE, "Postaja Orion", "Vkrcanje pri vratih A1")
 
 func _change_scene(path: String, title: String = "", subtitle: String = "") -> void:
 	var target := path

@@ -82,14 +82,12 @@ func _skip_step(scene: Node) -> void:
 			_change(NUMBERS)
 			_show("DEV: računalnik popravljen")
 	elif path == MARKET:
-		if MarketGameProgress.all_completed():
+		if NihanjeGameProgress.all_completed():
 			_finish_planet(scene)
 		else:
-			MarketGameProgress.easy_completed = true
-			MarketGameProgress.medium_completed = true
-			MarketGameProgress.hard_completed = true
+			NihanjeGameProgress.completed.fill(true)
 			_change(MARKET)
-			_show("DEV: vse tehtnice opravljene")
+			_show("DEV: vse naprave umerjene")
 	elif path == BAKERY:
 		_finish_planet(scene)
 	elif path == GameState.STATION_SCENE:
@@ -126,11 +124,9 @@ func _finish_planet(scene: Node) -> void:
 	if path == NUMBERS or "number_blocks_game" in path or "cart_game" in path:
 		id = "stevila"
 		NumbersGameProgress.has_played_number_blocks = true
-	elif path == MARKET or "weighting_" in path:
+	elif path == MARKET or "krozenje_nihanje/" in path:
 		id = "merske_enote"
-		MarketGameProgress.easy_completed = true
-		MarketGameProgress.medium_completed = true
-		MarketGameProgress.hard_completed = true
+		NihanjeGameProgress.completed.fill(true)
 	elif path == BAKERY:
 		id = "ulomki"
 		var pizza := scene.find_child("PizzaPuzzle", true, false)

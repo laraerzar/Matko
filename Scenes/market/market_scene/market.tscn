@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cupiianjgbjhw" path="res://Assets/Sprites/market/mini_market/wall.glb" id="7_kst4j"]
 [ext_resource type="PackedScene" uid="uid://gmjuhekux0l5" path="res://Assets/Sprites/market/mini_market/fence.glb" id="8_4vko1"]
 [ext_resource type="PackedScene" uid="uid://jq54mwrp53qx" path="res://Assets/Sprites/market/mini_market/cash-register.glb" id="9_dprce"]
-[ext_resource type="Script" uid="uid://bnmn8cfih0vsj" path="res://Scenes/market/market_scene/interaction_area_market.gd" id="10_r6b4k"]
+[ext_resource type="Script" uid="uid://dnkbhdw88kvpr" path="res://Scenes/krozenje_nihanje/station.gd" id="10_r6b4k"]
 [ext_resource type="PackedScene" uid="uid://ciyva8f24dexk" path="res://Assets/Sprites/market/food_kit/bowl.glb" id="11_h5b3e"]
 [ext_resource type="PackedScene" uid="uid://bfcrpsa1a0eui" path="res://Assets/Sprites/market/food_kit/grapes.glb" id="12_1qy2x"]
 [ext_resource type="PackedScene" uid="uid://cxbuxyxns4pby" path="res://Assets/Sprites/market/mini_market/display-fruit.glb" id="13_wwh16"]
@@ -644,7 +644,7 @@ transform = Transform3D(-4, 0, -3.496911e-07, 0, 4, 0, 3.496911e-07, 0, -4, -0.6
 
 [node name="InteractionArea" type="Area3D" parent="Room/WeightingEasy/cash-register3" unique_id=898677441 node_paths=PackedStringArray("station_label")]
 script = ExtResource("10_r6b4k")
-minigame_scene_path = "uid://b3hx47soypw6u"
+minigame_scene_path = "res://Scenes/krozenje_nihanje/pendulum/pendulum_game.tscn"
 station_label = NodePath("../../EasyStationLabel")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Room/WeightingEasy/cash-register3/InteractionArea" unique_id=996117635]
@@ -675,8 +675,8 @@ transform = Transform3D(-1.7484555e-07, 0, -4, 0, 4, 0, 4, 0, -1.7484555e-07, -7
 
 [node name="InteractionArea" type="Area3D" parent="Room/WeightingMedium/cash-register3" unique_id=1355751665 node_paths=PackedStringArray("station_label")]
 script = ExtResource("10_r6b4k")
-minigame_scene_path = "uid://cy0rxvdy27l6x"
-station_type = 1
+minigame_scene_path = "res://Scenes/krozenje_nihanje/spring/spring_game.tscn"
+station = 1
 station_label = NodePath("../../MediumStationLabel")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Room/WeightingMedium/cash-register3/InteractionArea" unique_id=1102899155]
@@ -698,8 +698,8 @@ transform = Transform3D(-1.7484555e-07, 0, 4, 0, 4, 0, -4, 0, -1.7484555e-07, 7,
 
 [node name="InteractionArea" type="Area3D" parent="Room/WeightingHard/cash-register3" unique_id=1042479048 node_paths=PackedStringArray("station_label")]
 script = ExtResource("10_r6b4k")
-minigame_scene_path = "uid://bid0mjpwkhj3r"
-station_type = 2
+minigame_scene_path = "res://Scenes/krozenje_nihanje/orbit/orbit_game.tscn"
+station = 2
 station_label = NodePath("../../HardStationLabel")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Room/WeightingHard/cash-register3/InteractionArea" unique_id=1804687342]
