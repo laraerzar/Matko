@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/krozenje_nihanje/answer_panel.gd" id="1_ans"]
+[ext_resource type="PackedScene" uid="uid://n0fgo8k7omwh" path="res://Scenes/Misc/calculator/Calculator.tscn" id="2_calc"]
 
 [node name="AnswerPanel" type="VBoxContainer"]
 script = ExtResource("1_ans")
@@ -24,6 +25,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Preveri"
 
+[node name="CalcToggle" type="Button" parent="Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Odpri kalkulator; rezultat se prenese v odgovor."
+text = "Kalkulator"
+
 [node name="Feedback" type="Label" parent="."]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
+
+[node name="CalcPopup" type="PopupPanel" parent="."]
+
+[node name="Calculator" parent="CalcPopup" instance=ExtResource("2_calc")]

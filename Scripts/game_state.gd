@@ -4,18 +4,18 @@ const STATION_SCENE: String = "res://Scenes/space_station/space_station.tscn"
 const PLACEHOLDER_SCENE: String = "res://Scenes/placeholder_planet.tscn"
 const ENDING_SCENE: String = "res://Scenes/ending.tscn"
 
-# "ulomki" (pekarna) in "krozenje_nihanje" (lastni planet) sta izklopljena: naloge kroženja in nihanja so zdaj na tržnici
-const PLANET_ORDER: Array[String] = ["stevila", "merske_enote", "elektrika_magnetizem"]
+# "stevila", "ulomki" (pekarna) in "krozenje_nihanje" (lastni planet) so izklopljeni: naloge kroženja in nihanja so zdaj na tržnici
+const PLANET_ORDER: Array[String] = ["merske_enote", "elektrika_magnetizem"]
 
 # Poti do scen planetov
 const PLANETS: Dictionary = {
-	"stevila": {
-		"name": "Planet števil",
-		"desc": "Števila in računanje",
-		"brief": "Pilot mora hitro in natančno računati.",
-		"texture": "res://Assets/Sprites/planets/planet06.png",
-		"scene": "res://Scenes/numbers_planet/numbers_planet.tscn",
-	},
+#	"stevila": {
+#		"name": "Planet števil",
+#		"desc": "Števila in računanje",
+#		"brief": "Pilot mora hitro in natančno računati.",
+#		"texture": "res://Assets/Sprites/planets/planet06.png",
+#		"scene": "res://Scenes/numbers_planet/numbers_planet.tscn",
+#	},
 	"merske_enote": {
 		"name": "Planet kroženja in nihanja",
 		"desc": "Nihala, vzmeti in tiri na tržnici",
@@ -48,7 +48,7 @@ const PLANETS: Dictionary = {
 
 var completed_planets: Array[String] = []
 var total_mistakes: int = 0
-var current_planet: String = "stevila"
+var current_planet: String = ""
 
 func planet_name(id: String) -> String:
 	if PLANETS.has(id):

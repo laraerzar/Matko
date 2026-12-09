@@ -18,7 +18,7 @@ extends Node3D
 
 
 # Za testiranje postaje samo zase (F6): kateri obisk naj simulira.
-@export_range(1, 2) var debug_visit: int = 1
+@export_range(1, 1) var debug_visit: int = 1
 
 var intro_by_visit: Dictionary = {
 	1: [

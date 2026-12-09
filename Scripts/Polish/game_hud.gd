@@ -126,12 +126,13 @@ func _objective_for(scene: Node) -> String:
 		return str(scene.call("get_objective"))
 
 	var path := scene.scene_file_path
-	if path == _scene_of("stevila"):
-		if NumbersGameProgress.has_played_number_blocks:
-			return "Pojdi skozi vrata na desni"
-		if scene.get("has_spoken_to_character") == true:
-			return "Popravi računalnik – pritisni E ob njem"
-		return "Pogovori se z delavcem za pultom"
+	# planet števil ("stevila") je izklopljen v GameState
+	#if path == _scene_of("stevila"):
+	#	if NumbersGameProgress.has_played_number_blocks:
+	#		return "Pojdi skozi vrata na desni"
+	#	if scene.get("has_spoken_to_character") == true:
+	#		return "Popravi računalnik – pritisni E ob njem"
+	#	return "Pogovori se z delavcem za pultom"
 
 	# pekarna ("ulomki") je izklopljena v GameState
 	#if path == _scene_of("ulomki"):
